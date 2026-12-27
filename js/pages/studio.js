@@ -7,10 +7,15 @@ import { studioView } from '../studio/view.js';
 import { createCanvasRenderer, drawSprite } from '../studio/renderer.js';
 import { bindStudioPointers } from '../studio/pointer.js';
 import { openCakePreview, openWorkLibrary } from '../studio/works.js';
+import { mountStudioOrderBrief } from '../orders/connections.js';
 
 export function renderStudio(container) {
   container.innerHTML = studioView();
   const root = container.querySelector('.studio-page'), canvas = root.querySelector('#cake-canvas');
+  const orderBrief = document.createElement('section');
+  orderBrief.className = 'studio-order-brief';
+  root.querySelector('.page-heading').after(orderBrief);
+  const stopOrderBrief = mountStudioOrderBrief(orderBrief);
   const abort = new AbortController(), listenerOptions = { signal: abort.signal };
   let studio = getStudio(), liveDocument = null, selectedId = null, mode = 'click', activeMaterial = 'strawberry';
   const getDocument = () => liveDocument || studio.draft;
@@ -145,5 +150,5 @@ export function renderStudio(container) {
     ctx.translate(20, 20); drawSprite(ctx, material.type, 32, 32);
   });
   setMode(mode); refresh();
-  return () => { unsubscribe(); abort.abort(); pointers.destroy(); renderer.destroy(); };
+  return () => { unsubscribe(); stopOrderBrief(); abort.abort(); pointers.destroy(); renderer.destroy(); };
 }

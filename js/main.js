@@ -5,6 +5,7 @@ import { updateShopStatistics } from './pages/shop.js';
 import { initRouter } from './router.js';
 import { initSettings } from './settings.js';
 import { initTasks } from './tasks.js';
+import { startCustomerEngine } from './orders/engine.js';
 
 renderPlayer(getState());
 subscribe(state => { renderPlayer(state); updateShopStatistics(state); });
@@ -19,3 +20,4 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   main.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
 if (!saveState()) toast('瀏覽器無法儲存進度，目前以暫存模式遊玩。');
+startCustomerEngine();

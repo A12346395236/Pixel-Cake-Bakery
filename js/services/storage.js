@@ -1,5 +1,6 @@
 import { DEFAULT_STATE, SAVE_VERSION, STORAGE_KEY } from '../data/config.js';
 import { normalizeStudio } from '../studio/model.js';
+import { normalizeOrders, normalizeInventory, normalizeCustomers } from '../orders/model.js';
 
 const freshState = () => structuredClone(DEFAULT_STATE);
 const isNumberInRange = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
@@ -8,6 +9,7 @@ const isNumberInRange = (value, min, max) => Number.isSafeInteger(value) && valu
 export function normalizeSave(data) {
   const state = freshState();
   if (!data || typeof data !== 'object' || data.version !== SAVE_VERSION) return state;
+  if (isNumberInRange(data.revision, 0, Number.MAX_SAFE_INTEGER)) state.revision = data.revision;
   if (typeof data.player?.name === 'string' && data.player.name.trim()) state.player.name = data.player.name.trim().slice(0, 16);
   for (const field of ['level', 'nextLevelExperience']) {
     if (isNumberInRange(data.player?.[field], 1, 999999)) state.player[field] = data.player[field];
@@ -21,6 +23,10 @@ export function normalizeSave(data) {
   }
   if (typeof data.settings?.reduceMotion === 'boolean') state.settings.reduceMotion = data.settings.reduceMotion;
   state.studio = normalizeStudio(data.studio);
+  state.orders = normalizeOrders(data.orders);
+  state.inventory = normalizeInventory(data.inventory);
+  state.customers = normalizeCustomers(data.customers);
+  if (typeof data.statistics?.revenueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.statistics.revenueDate)) state.statistics.revenueDate = data.statistics.revenueDate;
   return state;
 }
 
