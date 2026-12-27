@@ -1,0 +1,8 @@
+{
+  "name": "pixel-cake-bakery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "原生 HTML、CSS、JavaScript 像素蛋糕店首頁",
+  "scripts": { "start": "node tools/server.mjs --open", "dev": "node tools/server.mjs" }
+}

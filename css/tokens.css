@@ -1,0 +1,9 @@
+@font-face { font-family: "Bakery Pixel"; src: url("../assets/bakery-pixel.ttf") format("truetype"); font-style: normal; font-weight: 100 900; font-display: swap; }
+:root {
+  --cream: #fff6e8; --pink: #f5b7c8; --light-pink: #f8dce3; --cocoa: #9b705b;
+  --caramel: #d9a46c; --mint: #c6e5d2; --ink: #5f4439; --muted: #937d6c;
+  --paper: #fffcf6; --line: #e9dac7; --rose: #b45b75; --green: #53785e;
+  --pixel-shadow: 4px 4px 0 #dfcdb7;
+  --font-body: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --font-pixel: "Bakery Pixel", "Courier New", "Lucida Console", monospace;
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFF6E8">
+    <meta name="description" content="Pixel Cake Bakery，一間屬於你的像素蛋糕小店。從一份甜點，開始溫暖的烘焙日常。">
+    <title>Pixel Cake Bakery · 我的甜點日常</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/scene.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要內容</a>
+    <header class="topbar">
+      <a class="brand" href="#shop" aria-label="Pixel Cake Bakery 首頁">
+        <span class="brand-cake" aria-hidden="true"><i></i></span>
+        <span><strong>PIXEL CAKE</strong><small>BAKERY & LITTLE JOYS</small></span>
+      </a>
+      <div class="player-panel">
+        <span class="avatar" aria-hidden="true"><i class="avatar-hair"></i><i class="avatar-face"></i><i class="avatar-body"></i></span>
+        <div class="player-info"><div class="player-title"><span id="player-name">奶油小店長</span><span class="level-tag" id="player-level">Lv. 1</span></div><div class="experience"><div class="experience-track" id="experience-progress" role="progressbar" aria-label="玩家經驗值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35"><i id="experience-fill"></i></div><span id="experience-text">35 / 100</span></div></div>
+      </div>
+      <div class="topbar-actions"><div class="coin-balance" aria-label="持有金幣"><span class="pixel-coin" aria-hidden="true">C</span><strong id="coin-count">1,280</strong><span class="coin-caption">金幣</span></div><button class="icon-button settings-button" id="settings-button" aria-label="開啟遊戲設定"><svg aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg></button></div>
+    </header>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="遊戲功能">
+        <div class="sidebar-heading"><span class="tiny-spark">✦</span> MY BAKERY</div>
+        <nav class="main-nav" aria-label="主要導覽">
+          <a href="#shop" class="nav-link is-active" data-route="shop" aria-current="page"><svg aria-hidden="true"><use href="assets/icons.svg#shop"></use></svg><span>我的店鋪</span><span class="nav-arrow" aria-hidden="true">›</span></a>
+          <a href="#studio" class="nav-link" data-route="studio"><svg aria-hidden="true"><use href="assets/icons.svg#cake"></use></svg><span>蛋糕製作室</span></a>
+          <a href="#orders" class="nav-link" data-route="orders"><svg aria-hidden="true"><use href="assets/icons.svg#orders"></use></svg><span>訂單中心</span></a>
+          <a href="#market" class="nav-link" data-route="market"><svg aria-hidden="true"><use href="assets/icons.svg#basket"></use></svg><span>材料商店</span></a>
+          <a href="#collection" class="nav-link" data-route="collection"><svg aria-hidden="true"><use href="assets/icons.svg#book"></use></svg><span>蛋糕圖鑑</span></a>
+          <a href="#decor" class="nav-link" data-route="decor"><svg aria-hidden="true"><use href="assets/icons.svg#plant"></use></svg><span>店鋪裝潢</span></a>
+        </nav>
+        <div class="sidebar-note"><span class="note-flower" aria-hidden="true">✿</span><p>把平凡的每一天，<br>烤成喜歡的模樣。</p><span class="note-stitch" aria-hidden="true"></span><small>A LITTLE SWEET, EVERY DAY</small></div>
+        <div class="build-label"><span></span> 小店日常 · 首頁體驗版 <b>v0.1</b></div>
+      </aside>
+
+      <main id="main-content" tabindex="-1">
+        <div id="page-content"></div>
+        <footer class="main-footer"><span>MADE WITH BUTTER & A LITTLE LOVE</span><span>Pixel Cake Bakery <span aria-hidden="true">✦</span></span></footer>
+      </main>
+    </div>
+
+    <dialog id="game-dialog" class="game-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="eyebrow" id="dialog-eyebrow">BAKERY NOTES</span><button class="icon-button dialog-close" type="button" aria-label="關閉視窗"><svg aria-hidden="true"><use href="assets/icons.svg#close"></use></svg></button></div><div id="dialog-content"></div></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript><div class="noscript-message">請開啟 JavaScript，並透過專案的「啟動遊戲.bat」開啟遊戲。</div></noscript>
+  </body>
+</html>
