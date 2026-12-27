@@ -7,9 +7,11 @@ export const CUSTOMERS = [
   { id:'chestnut',name:'阿栗',image:'assets/customers/chestnut.svg',favoriteFlavor:'chocolate',favoriteDecoration:'cherry',personality:'爽朗的單車快遞員',greeting:'騎了一整天，該來一份甜甜的補給了！',satisfaction:80,hair:'#795544',shirt:'#c48471',accent:'#e7c99f',style:'scarf' },
   { id:'luna',name:'露娜',image:'assets/customers/luna.svg',favoriteFlavor:'matcha',favoriteDecoration:'blueberry',personality:'安靜的觀星女孩',greeting:'如果能把星空放上蛋糕，一定很漂亮。',satisfaction:80,hair:'#53516c',shirt:'#8795b4',accent:'#ead1a1',style:'star' },
   { id:'pudding',name:'布丁奶奶',image:'assets/customers/pudding.svg',favoriteFlavor:'vanilla',favoriteDecoration:'cream',personality:'溫柔又愛分享的鄰居',greeting:'想帶一份蛋糕，和老朋友一起喝下午茶。',satisfaction:80,hair:'#b4aca0',shirt:'#a7b8a1',accent:'#d6a2a9',style:'glasses' },
+  { id:'iris',name:'鳶尾郵差',image:'assets/customers/iris.svg',favoriteFlavor:'milk',favoriteDecoration:'rosette',personality:'喜歡收集明信片的郵差',greeting:'送完今天的信，想帶一份乳香蛋糕回家！',satisfaction:80,hair:'#74546b',shirt:'#a09ac2',accent:'#c49c71',style:'cap' },
 ];
 export const customerById = id => CUSTOMERS.find(customer => customer.id === id);
 export const ORDER_TYPES = {
+  festival:{label:'慶典訂單',english:'FESTIVAL CAKE',coins:700,experience:165,waiting:300000,duration:1000000},
   normal:{label:'普通訂單',english:'EVERYDAY SWEET',coins:180,experience:45,waiting:180000,duration:480000},
   advanced:{label:'進階訂單',english:'A LITTLE CHALLENGE',coins:340,experience:85,waiting:240000,duration:720000},
   special:{label:'特殊訂單',english:'SOMETHING SPECIAL',coins:580,experience:145,waiting:300000,duration:900000},

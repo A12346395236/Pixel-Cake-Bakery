@@ -1,3 +1,4 @@
+import { isUnlocked } from '../growth/rules.js';
 import { getState, subscribe } from '../state.js';
 import { openDialog, closeDialog } from '../components/dialog.js';
 import { toast } from '../components/ui.js';
@@ -13,7 +14,7 @@ const query=selector=>document.querySelector(selector);
 const date=value=>new Intl.DateTimeFormat('zh-TW',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
 export function openGuestBook() {
   const state=getState();
-  openDialog(`<h2 id="dialog-title">小店熟客手帳</h2><p class="dialog-description">每個人都帶著不同的心情來到小店。客人的喜好會影響訂單，交付評分也會改變滿意度。</p><div class="customer-directory">${CUSTOMERS.map(c=>`<article>${portrait(c)}<div><h3>${c.name}<span>滿意度 ${state.customers[c.id].satisfaction}%</span></h3><p>${c.personality}</p><small>喜歡 ${FLAVORS.find(f=>f.id===c.favoriteFlavor).label} · ${materialByType(c.favoriteDecoration).label}</small><small>來訪 ${state.customers[c.id].visits} 次</small></div></article>`).join('')}</div>`,'FAMILIAR FACES');
+  openDialog(`<h2 id="dialog-title">小店熟客手帳</h2><p class="dialog-description">每個人都帶著不同的心情來到小店。客人的喜好會影響訂單，交付評分也會改變滿意度。</p><div class="customer-directory">${CUSTOMERS.filter(c=>isUnlocked(state,c.id)).map(c=>`<article>${portrait(c)}<div><h3>${c.name}<span>滿意度 ${state.customers[c.id].satisfaction}%</span></h3><p>${c.personality}</p><small>喜歡 ${FLAVORS.find(f=>f.id===c.favoriteFlavor).label} · ${materialByType(c.favoriteDecoration).label}</small><small>來訪 ${state.customers[c.id].visits} 次</small></div></article>`).join('')}</div>`,'FAMILIAR FACES');
 }
 export function openInventory() {
   openDialog(`<h2 id="dialog-title">小店材料庫存</h2><p class="dialog-description">製作室與商店共用這份庫存。成品儲存時會扣料，舊版尚未扣料的作品於交付時結算。</p><div id="inventory-counts">${inventoryHTML(getState())}</div><a class="pantry-link" href="#market" id="inventory-to-shop">前往材料商店 →</a>`,'THE LITTLE PANTRY');

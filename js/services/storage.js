@@ -1,3 +1,4 @@
+import { normalizeGrowth } from '../growth/model.js';
 import { DEFAULT_STATE, SAVE_VERSION, STORAGE_KEY } from '../data/config.js';
 import { normalizeStudio } from '../studio/model.js';
 import { normalizeOrders, normalizeInventory, normalizeCustomers } from '../orders/model.js';
@@ -27,6 +28,7 @@ export function normalizeSave(data) {
   state.inventory = normalizeInventory(data.inventory);
   state.customers = normalizeCustomers(data.customers);
   if (typeof data.statistics?.revenueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.statistics.revenueDate)) state.statistics.revenueDate = data.statistics.revenueDate;
+  state.growth = normalizeGrowth(data.growth,state);
   return state;
 }
 

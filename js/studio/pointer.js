@@ -37,7 +37,7 @@ export function bindStudioPointers({ canvas, root, ctx, getDocument, getMode, ge
     canvas.setPointerCapture(event.pointerId); live(doc);
   };
   const startPalette = event => {
-    const button = event.target.closest('[data-material]');
+    const button = event.target.closest('[data-material]:not(:disabled)');
     if (!button || getMode() !== 'drag' || event.button !== 0 || !event.isPrimary || gesture) return;
     event.preventDefault();
     gesture = { kind: 'palette', pointerId: event.pointerId, type: button.dataset.material };

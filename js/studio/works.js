@@ -1,3 +1,6 @@
+import { collectWork } from '../growth/actions.js';
+import { finishStars } from '../growth/model.js';
+import { transactState } from '../state.js';
 import { openDialog, closeDialog } from '../components/dialog.js';
 import { renderPreview } from './renderer.js';
 import { uid, clone, summarizeMaterials } from './model.js';
@@ -8,6 +11,22 @@ import { INGREDIENTS } from '../market/catalog.js';
 
 const formatDate = value => new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
+function bindCollectionButton(button,id) {
+  const collected = getState().growth.album.some(page=>page.id===id);
+  button.textContent = collected ? '已收入圖鑑' : '加入蛋糕圖鑑';
+  button.disabled = collected;
+  button.addEventListener('click',async () => {
+    button.disabled = true;
+    const result = await transactState(state=>collectWork(state,id));
+    const added = result.ok || getState().growth.album.some(page=>page.id===id);
+    button.textContent = added ? '已收入圖鑑' : '重試加入圖鑑';
+    button.disabled = added;
+    if (!result.ok) {
+      const feedback = documentElement('#cake-save-feedback') || documentElement('#library-feedback');
+      if (feedback) feedback.textContent = result.message;
+    }
+  });
+}
 export function openCakePreview(document, finish = false) {
   const snapshot = clone(document), createdAt = new Date().toISOString(), id = uid();
   openDialog(`<h2 id="dialog-title">${finish ? '甜蜜完成，替它取個名字吧！' : '你的甜蜜作品'}</h2><div class="studio-dialog-preview"><canvas id="finished-cake-preview" role="img" aria-label="目前蛋糕的成品預覽"></canvas></div>${finish ? '<form id="save-cake-form"><label class="field-label" for="cake-name">蛋糕名稱</label><input id="cake-name" class="name-input" maxlength="30" required placeholder="例如：草莓色的午後" aria-describedby="cake-name-help"><span class="field-help" id="cake-name-help">最多 30 個字元</span><div class="recipe-stock"><strong>本次製作配方</strong><p id="cake-recipe"></p><p id="cake-shortage" role="status"></p><a href="#market" id="cake-restock" hidden>前往材料商店補貨 →</a></div>' : ''}<div class="studio-result-meta"><h3>使用的材料</h3><ul id="cake-material-summary"></ul><p>製作日期 <time id="cake-created-date"></time></p></div><p class="field-help" id="cake-save-feedback" role="status">${finish ? '儲存作品時會扣除配方材料，完成後就能交給客人。' : '預覽不會改動你的草稿。'}</p><div class="dialog-actions"><button type="button" class="pixel-button secondary" id="close-cake-preview">繼續編輯</button>${finish ? '<button type="submit" class="pixel-button" id="save-cake-button">儲存作品</button>' : ''}</div>${finish ? '</form>' : ''}`, finish ? 'BAKED WITH LOVE' : 'A SWEET PREVIEW');
@@ -57,7 +76,11 @@ export function openCakePreview(document, finish = false) {
       input.disabled = true;
       shortageNote.textContent = '材料已扣除。';
       link.hidden = true;
-      feedback.textContent = '成品已放入作品櫃，交付時可直接使用。';
+      feedback.textContent = `作品已儲存，完成評分 ${finishStars(snapshot)} 星，獲得 ${result.xp} EXP。`;
+      const collect = window.document.createElement('button');
+      collect.type = 'button'; collect.className = 'pixel-button secondary';
+      button.after(collect);
+      bindCollectionButton(collect,id);
     } else {
       feedback.textContent = result.message;
       refresh(getState());
@@ -75,12 +98,13 @@ export function openWorkLibrary(notify) {
     if (!works.length) { const p = window.document.createElement('p'); p.className = 'studio-empty-works'; p.textContent = '作品櫃還空著。完成一份蛋糕，留下第一份甜蜜吧。'; list.append(p); return; }
     works.forEach(work => {
       const article = window.document.createElement('article'); article.className = 'studio-work-card';
-      article.innerHTML = '<canvas aria-label="已儲存蛋糕預覽" role="img"></canvas><div><h3></h3><time></time><div class="studio-work-actions"><button type="button" class="pixel-button secondary" data-load-work>載入編輯</button><button type="button" class="studio-delete" data-remove-work>移除</button></div></div>';
+      article.innerHTML = '<canvas aria-label="已儲存蛋糕預覽" role="img"></canvas><div><h3></h3><time></time><div class="studio-work-actions"><button type="button" class="pixel-button secondary" data-load-work>載入編輯</button><button type="button" class="pixel-button secondary" data-collect-work></button><button type="button" class="studio-delete" data-remove-work>移除</button></div></div>';
+      bindCollectionButton(article.querySelector('[data-collect-work]'),work.id);
       article.querySelector('h3').textContent = work.name;
       article.querySelector('time').textContent = formatDate(work.createdAt);
       article.querySelector('time').dateTime = work.createdAt;
       renderPreview(article.querySelector('canvas'), work.document);
-      article.querySelector('[data-load-work]').addEventListener('click', () => { const saved = loadWork(work.id); closeDialog(); notify(saved ? '作品已載入，原草稿可以用撤銷找回。' : '作品已載入，但草稿目前無法寫入存檔。'); });
+      article.querySelector('[data-load-work]').addEventListener('click', () => { const saved = loadWork(work.id); closeDialog(); if (location.hash === '#collection') location.hash = 'studio'; notify(saved ? '作品已載入，原草稿可以用撤銷找回。' : '作品已載入，但草稿目前無法寫入存檔。'); });
       const removeButton = article.querySelector('[data-remove-work]');
       removeButton.addEventListener('click', () => {
         if (removeButton.dataset.confirm !== 'yes') { removeButton.dataset.confirm = 'yes'; removeButton.textContent = '確定移除？'; return; }

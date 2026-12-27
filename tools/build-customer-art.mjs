@@ -16,4 +16,4 @@ for (const [index,c] of CUSTOMERS.entries()) {
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32" shape-rendering="crispEdges"><title>${c.name}</title><path fill="#dac6ac" d="M6 31h12v1H6z"/><g fill="${c.hair}">${hair}</g><path fill="${skin}" d="M7 8h10v10h-2v3H9v-3H7z"/><path fill="${c.hair}" d="M6 5h12v5h-2V8h-4v2H6z"/><path fill="#60483d" d="M9 12h1v2H9zm5 0h1v2h-1z"/><path fill="#db9f94" d="M8 15h2v1H8zm6 0h2v1h-2z"/><path fill="${c.shirt}" d="M7 21h10v2h3v6H4v-6h3z"/><path fill="${skin}" d="M3 24h2v4H3zm16 0h2v4h-2z"/><path fill="${c.accent}" d="M10 22h4v6h-4z"/><path fill="#826b58" d="M7 29h4v2H6v-1h1zm6 0h4v1h1v1h-5z"/>${accessory}</svg>`;
   writeFileSync(new URL(`../${c.image}`,import.meta.url),svg);
 }
-console.log('Generated 8 local pixel customer portraits.');
+console.log(`Generated ${CUSTOMERS.length} local pixel customer portraits.`);

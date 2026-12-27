@@ -33,6 +33,7 @@ export const INGREDIENTS = {
 };
 
 export const DECOR_INGREDIENT = {
+  rosette: 'cream', crown: 'sugar',
   cream: 'cream', pinkCream: 'cream', strawberry: 'strawberry', blueberry: 'blueberry',
   cherry: 'cherry', kiwi: 'kiwi', peach: 'peach', chocolate: 'chocolate', chocoHeart: 'chocolate',
   candy: 'sugar', star: 'sugar', candle: 'candle', bow: 'ribbon', flower: 'flower',

@@ -4,6 +4,11 @@ import { gradeCake } from './grading.js';
 
 import { consumeIngredients, deliveryCost } from '../market/recipe.js';
 
+import { isUnlocked } from '../growth/rules.js';
+import { awardXP, recordReview } from '../growth/actions.js';
+import { markTask } from '../growth/model.js';
+export { addExperience } from '../growth/rules.js';
+
 const fail=(code,message)=>({ok:false,code,message});
 const findOrder=(state,id)=>state.orders.active.find(order=>order.id===id);
 const archive=(state,order)=>{state.orders.history.push(order);state.orders.history=state.orders.history.slice(-HISTORY_LIMIT);state.orders.active=state.orders.active.filter(item=>item.id!==order.id);};
@@ -13,7 +18,7 @@ export function rollRevenueDate(state,now) {
   state.statistics.revenueDate=today;
 }
 function addGuest(state,type,now,random) {
-  const available=CUSTOMERS.filter(c=>!state.orders.active.some(o=>o.customerId===c.id));
+  const available=CUSTOMERS.filter(c=>isUnlocked(state,c.id) && !state.orders.active.some(o=>o.customerId===c.id));
   const customer=available[Math.min(available.length-1,Math.floor(random()*available.length))];
   const order=generateOrder(customer.id,type,now,random);
   state.orders.active.push(order);state.customers[customer.id].visits++;
@@ -37,6 +42,7 @@ export function syncOrdersInState(state,now=Date.now(),random=Math.random) {
   let arrivals=0;
   if(state.orders.active.length<ORDER_CAPACITY&&state.orders.nextArrivalAt<=now){
     const types=['normal','normal','advanced','advanced','special'];
+    if (isUnlocked(state,'festival')) types.push('festival');
     addGuest(state,types[Math.min(types.length-1,Math.floor(random()*types.length))],now,random);arrivals++;
     state.orders.nextArrivalAt=now+arrivalDelay(random);
   }
@@ -60,18 +66,12 @@ export function deliverOrderInState(state,id,workId,now=Date.now()) {
   const consumed = consumeIngredients(state.inventory, costs);
   if (!consumed.ok) return consumed;
   const result = gradeCake(order, work.document, customerById(order.customerId));
+  recordReview(state,work,result.stars);
   state.orders.usedWorkIds.push(workId);
   order.status='reviewed';order.result={...result,workId,workName:work.name,document:structuredClone(work.document),costs,deliveredAt:now};
   const progress=state.customers[order.customerId];
   progress.satisfaction=Math.round((progress.satisfaction*2+result.stars*20)/3);
   return {ok:true,orderId:id,stars:result.stars};
-}
-export function addExperience(player,amount) {
-  player.experience+=amount;
-  while(player.experience>=player.nextLevelExperience&&player.level<999999){
-    player.experience-=player.nextLevelExperience;player.level++;player.nextLevelExperience=Math.min(999999,player.nextLevelExperience+50);
-  }
-  player.experience=Math.min(player.experience,player.nextLevelExperience);
 }
 export function claimOrderInState(state,id,now=Date.now()) {
   if(Object.hasOwn(state.orders.receipts,id))return fail('claimed','這張訂單已領取獎勵，不會再次發放。');
@@ -80,7 +80,8 @@ export function claimOrderInState(state,id,now=Date.now()) {
   rollRevenueDate(state,now);
   const {coins,experience,workId}=order.result;
   state.player.coins=Math.min(999999999,state.player.coins+coins);
-  addExperience(state.player,experience);
+  awardXP(state,experience);
+  markTask(state,'order',now);
   state.statistics.todayRevenue=Math.min(999999999,state.statistics.todayRevenue+coins);
   state.statistics.completedOrders++;
   state.orders.receipts[id]={workId,claimedAt:now,coins,experience};

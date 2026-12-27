@@ -1,3 +1,5 @@
+import { renderCollection } from './pages/collection.js';
+import { renderFurniture } from './pages/furniture.js';
 import { ROUTES } from './data/config.js';
 import { getState } from './state.js';
 import { renderShop } from './pages/shop.js';
@@ -18,6 +20,8 @@ export function initRouter() {
     if (route === 'shop') cleanup = renderShop(container, getState());
     else if (route === 'studio') cleanup = renderStudio(container);
     else if (route === 'orders') cleanup = renderOrders(container);
+    else if (route === 'collection') cleanup = renderCollection(container);
+    else if (route === 'decor') cleanup = renderFurniture(container);
     else if (route === 'market') cleanup = renderMarket(container);
     else cleanup = renderPlaceholder(container, ROUTES[route]);
     document.querySelectorAll('[data-route]').forEach(link => {

@@ -7,8 +7,14 @@ import { initSettings } from './settings.js';
 import { initTasks } from './tasks.js';
 import { startCustomerEngine } from './orders/engine.js';
 
+let previousLevel = getState().player.level;
 renderPlayer(getState());
-subscribe(state => { renderPlayer(state); updateShopStatistics(state); });
+subscribe(state => {
+  renderPlayer(state);
+  updateShopStatistics(state);
+  if (state.player.level > previousLevel) toast(`升到 Lv. ${state.player.level}！到蛋糕圖鑑查看成長與解鎖。`);
+  previousLevel = state.player.level;
+});
 initDialog();
 initRouter();
 initSettings();

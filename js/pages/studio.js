@@ -1,3 +1,4 @@
+import { UNLOCKS, isUnlocked } from '../growth/rules.js';
 import { getState, subscribe } from '../state.js';
 import { toast } from '../components/ui.js';
 import { MATERIALS, FLAVORS, LIMITS, STAGE, materialByType } from '../studio/catalog.js';
@@ -54,7 +55,16 @@ export function renderStudio(container) {
     query('#material-x').value = item ? Math.round(item.x) : '';
     query('#material-y').value = item ? Math.round(item.y) : '';
   };
-  const refresh = (inventory = getState().inventory) => {
+  const refresh = (state = getState()) => {
+    const inventory = state.inventory;
+    for (const rule of UNLOCKS.filter(item=>['milk','crown','rosette'].includes(item.id))) {
+      const option = rule.id==='milk' ? query('#cake-flavor option[value=milk]') : query(`[data-material="${rule.id}"]`);
+      const locked = !isUnlocked(state,rule.id);
+      option.disabled = locked;
+      const label = rule.name + (locked ? (rule.badge ? ' · 成就解鎖' : ` · Lv. ${rule.level}`) : '');
+      if (rule.id==='milk') option.textContent = label;
+      else option.querySelector('span').textContent = label;
+    }
     const doc = studio.draft;
     if (!doc.decorations.some(item => item.id === selectedId)) selectedId = null;
     root.querySelectorAll('[data-shape]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.shape === doc.shape)));
@@ -74,7 +84,7 @@ export function renderStudio(container) {
     note.querySelector('span').textContent = missing.length ? '材料不足：' + missing.map(m => `${m.label}缺 ${m.needed - m.available} 份`).join('、') : '';
     refreshSelection(); renderer.render();
   };
-  const unsubscribe = subscribe(gameState => { studio = gameState.studio; refresh(gameState.inventory); });
+  const unsubscribe = subscribe(gameState => { studio = gameState.studio; refresh(gameState); });
   const select = id => { selectedId = id; refreshSelection(); renderer.render(); };
   const pointers = bindStudioPointers({
     canvas, root, ctx: renderer.ctx, getDocument, getMode: () => mode, getMaterial: () => activeMaterial,

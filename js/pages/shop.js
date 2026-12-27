@@ -1,3 +1,4 @@
+import { dayFor } from '../growth/model.js';
 import { DAILY_TASKS } from '../data/config.js';
 import { bakeryScene, mountBakeryScene } from '../components/bakery-scene.js';
 import { icon, number } from '../components/ui.js';
@@ -12,14 +13,15 @@ export function renderShop(container, state) {
       <div class="stats-grid" aria-label="營業資訊">
         <div class="stat-card"><span class="stat-icon">${icon('basket')}</span><div><p>今日營業收入</p><div class="stat-value"><span id="revenue-count">${number(state.statistics.todayRevenue)}</span><small>金幣</small></div></div></div>
         <div class="stat-card"><span class="stat-icon pink">${icon('orders')}</span><div><p>已完成訂單</p><div class="stat-value"><span id="order-count">${number(state.statistics.completedOrders)}</span><small>筆</small></div></div></div>
-        <div class="stat-card"><span class="stat-icon green">${icon('heart')}</span><div><p>今日任務進度</p><div class="stat-value">0<small>/ ${DAILY_TASKS.length} 項</small></div></div></div>
+        <div class="stat-card"><span class="stat-icon green">${icon('heart')}</span><div><p>今日任務進度</p><div class="stat-value"><span id="daily-count">0</span><small>/ ${DAILY_TASKS.length} 項</small></div></div></div>
       </div>
     </div><aside class="right-column" aria-label="小店記事">
-      <section class="task-panel"><div class="section-top"><h2>今日的小目標</h2><span class="small-counter">0 / ${DAILY_TASKS.length}</span></div><p class="task-description">未來的甜蜜挑戰，點擊先看看。</p><div class="quest-list">${DAILY_TASKS.map(task => `<button type="button" class="quest-button" data-task="${task.id}"><span class="quest-box" aria-hidden="true"></span><span class="quest-copy"><span class="quest-title">${task.title}</span><small>${task.subtitle}</small></span><span class="quest-arrow" aria-hidden="true">›</span></button>`).join('')}</div><button class="text-button task-all" data-task="all">查看今日任務 ${icon('arrow')}</button></section>
+      <section class="task-panel"><div class="section-top"><h2>今日的小目標</h2><span class="small-counter" id="daily-total">0 / ${DAILY_TASKS.length}</span></div><p class="task-description">完成小目標後，點擊領取經驗值。</p><div class="quest-list">${DAILY_TASKS.map(task => `<button type="button" class="quest-button" data-task="${task.id}"><span class="quest-box" aria-hidden="true"></span><span class="quest-copy"><span class="quest-title">${task.title}</span><small>${task.subtitle}</small></span><span class="quest-arrow" aria-hidden="true">›</span></button>`).join('')}</div><button class="text-button task-all" data-task="all">查看今日任務 ${icon('arrow')}</button></section>
       <section class="tip-card"><span class="eyebrow">A LITTLE BAKERY NOTE</span><h3>慢慢來，也很美好。</h3><p>每一家夢想中的蛋糕店，<br>都是從第一份甜點開始的。</p>${icon('plant')}</section>
     </aside></div>
     <section class="journey-card"><span class="journey-cake">${icon('cake')}</span><div class="journey-copy"><h2>準備好，開始你的烘焙日常了嗎？</h2><p>走進蛋糕製作室，先看看下一段甜蜜旅程。</p></div><a class="pixel-button" href="#studio">前往製作室 ${icon('arrow')}</a></section>
   </section>`;
+  updateShopStatistics(state);
   const stopScene = mountBakeryScene(container);
   const stopGuests = mountShopCustomers(container.querySelector('#shop-guests'));
   return () => { stopScene(); stopGuests(); };
@@ -28,6 +30,18 @@ export function renderShop(container, state) {
 export function updateShopStatistics(state) {
   const revenue = document.querySelector('#revenue-count');
   const orders = document.querySelector('#order-count');
+  const daily = document.querySelector('#daily-count');
+  if (daily) {
+    const day = dayFor(state);
+    daily.textContent = day.done.length;
+    document.querySelector('#daily-total').textContent = `${day.done.length} / ${DAILY_TASKS.length}`;
+    for (const button of document.querySelectorAll('.quest-button')) {
+      const done = day.done.includes(button.dataset.task), claimed = day.claimed.includes(button.dataset.task);
+      button.querySelector('.quest-box').textContent = done ? '✓' : '';
+      button.querySelector('.quest-arrow').textContent = claimed ? '已領' : done ? '領取' : '›';
+    }
+    document.querySelector('.scene-world').dataset.furniture = state.growth.furniture;
+  }
   if (revenue) revenue.textContent = number(state.statistics.todayRevenue);
   if (orders) orders.textContent = number(state.statistics.completedOrders);
 }

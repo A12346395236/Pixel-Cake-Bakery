@@ -16,12 +16,16 @@ export function generateOrder(customerId,type,now=Date.now(),random=Math.random,
   if(!customer||!definition)throw Error('Invalid order configuration');
   const requirements={shape:choose(SHAPES,random).id,flavor:customer.favoriteFlavor,creamColor:choose(CREAM_COLORS,random).value};
   if(type!=='normal') {
-    requirements.layers=choose([2,3],random); requirements.fruitCount=type==='special'?choose([4,5,6],random):choose([2,3,4],random);
+    requirements.layers=type==='festival'?3:choose([2,3],random); requirements.fruitCount=type==='special'?choose([4,5,6],random):choose([2,3,4],random);
     requirements.decoration=SPECIAL_DECORATIONS.includes(customer.favoriteDecoration)?customer.favoriteDecoration:choose(SPECIAL_DECORATIONS,random);
   }
   if(type==='special') {
     const fruit=FRUITS.includes(customer.favoriteDecoration)?customer.favoriteDecoration:choose(FRUITS,random);
     requirements.allowedTypes=[...new Set([fruit,requirements.decoration,'cream','pinkCream',customer.favoriteDecoration])];
+  }
+  if(type==='festival') {
+    requirements.fruitCount=5;
+    requirements.decoration='rosette';
   }
   return {id,customerId,type,status:'waiting',requirements,createdAt:now,expiresAt:now+definition.waiting,acceptedAt:null,result:null};
 }
@@ -30,7 +34,7 @@ function normalizeRequirements(input,type) {
   if(!input||!SHAPES.some(s=>s.id===input.shape)||!FLAVORS.some(f=>f.id===input.flavor)||!CREAM_COLORS.some(c=>c.value===input.creamColor))return null;
   const r={shape:input.shape,flavor:input.flavor,creamColor:input.creamColor};
   if(type!=='normal'){
-    if(![2,3].includes(input.layers)||!Number.isInteger(input.fruitCount)||input.fruitCount<1||input.fruitCount>6||!SPECIAL_DECORATIONS.includes(input.decoration))return null;
+    if(![2,3].includes(input.layers)||!Number.isInteger(input.fruitCount)||input.fruitCount<1||input.fruitCount>6||!(type==='festival' ? input.decoration==='rosette' : SPECIAL_DECORATIONS.includes(input.decoration)))return null;
     Object.assign(r,{layers:input.layers,fruitCount:input.fruitCount,decoration:input.decoration});
   }
   if(type==='special') {
