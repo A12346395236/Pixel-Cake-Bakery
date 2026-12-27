@@ -1,0 +1,149 @@
+import { subscribe } from '../state.js';
+import { toast } from '../components/ui.js';
+import { MATERIALS, FLAVORS, LIMITS, STAGE, materialByType } from '../studio/catalog.js';
+import { clone, clamp, createDecoration } from '../studio/model.js';
+import { getStudio, editCake, undoCake, redoCake } from '../studio/store.js';
+import { studioView } from '../studio/view.js';
+import { createCanvasRenderer, drawSprite } from '../studio/renderer.js';
+import { bindStudioPointers } from '../studio/pointer.js';
+import { openCakePreview, openWorkLibrary } from '../studio/works.js';
+
+export function renderStudio(container) {
+  container.innerHTML = studioView();
+  const root = container.querySelector('.studio-page'), canvas = root.querySelector('#cake-canvas');
+  const abort = new AbortController(), listenerOptions = { signal: abort.signal };
+  let studio = getStudio(), liveDocument = null, selectedId = null, mode = 'click', activeMaterial = 'strawberry';
+  const getDocument = () => liveDocument || studio.draft;
+  const query = selector => root.querySelector(selector);
+  const renderer = createCanvasRenderer(canvas, getDocument, () => selectedId);
+  const setStatus = saved => {
+    const status = query('#studio-save-status');
+    status.dataset.saved = String(saved);
+    status.textContent = saved ? `草稿已自動儲存 · ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}` : '草稿目前只在記憶體中，瀏覽器無法儲存。請勿重新整理，並先釋放儲存空間。';
+  };
+  const persist = next => { liveDocument = null; const saved = editCake(next); setStatus(saved); };
+  const edit = mutate => { const next = clone(studio.draft); mutate(next); persist(next); };
+  const setMode = next => {
+    mode = next; root.dataset.mode = mode;
+    root.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+    const name = materialByType(activeMaterial)?.label || '素材';
+    query('#studio-mode-help').textContent = {
+      select: '點選裝飾後拖動位置；也可以在下方調整旋轉、縮放與座標。',
+      click: `已選「${name}」：點擊蛋糕放置；點選現有裝飾可移動。`,
+      drag: '按住右側素材，拖到蛋糕上放開。手機與平板也能使用。',
+      paint: '按住蛋糕自由塗抹奶油。每次放開算一筆，可單獨撤銷。',
+    }[mode];
+    canvas.setAttribute('aria-label', `蛋糕編輯畫布。${query('#studio-mode-help').textContent} 選取的裝飾可用方向鍵移動，Delete 刪除。`);
+  };
+  const refreshSelection = () => {
+    const item = getDocument().decorations.find(decoration => decoration.id === selectedId);
+    query('#selected-material-name').textContent = item ? materialByType(item.type).label : '尚未選取';
+    query('[data-action=delete]').disabled = !item;
+    query('#material-rotation').disabled = !item; query('#material-scale').disabled = !item;
+    query('#material-x').disabled = !item; query('#material-y').disabled = !item;
+    query('#material-rotation').value = item?.rotation || 0;
+    query('#material-scale').value = (item?.scale || 1) * 100;
+    query('#rotation-value').textContent = `${Math.round(item?.rotation || 0)}°`;
+    query('#scale-value').textContent = `${Math.round((item?.scale || 1) * 100)}%`;
+    query('#material-x').value = item ? Math.round(item.x) : '';
+    query('#material-y').value = item ? Math.round(item.y) : '';
+  };
+  const refresh = () => {
+    const doc = studio.draft;
+    if (!doc.decorations.some(item => item.id === selectedId)) selectedId = null;
+    root.querySelectorAll('[data-shape]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.shape === doc.shape)));
+    root.querySelectorAll('[data-layers]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.layers) === doc.layers)));
+    root.querySelectorAll('[data-color-field]').forEach(button => button.setAttribute('aria-pressed', String(doc[button.dataset.colorField] === button.dataset.color)));
+    root.querySelectorAll('[data-custom-color]').forEach(input => { input.value = doc[input.dataset.customColor]; });
+    root.querySelectorAll('[data-material]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.material === activeMaterial)));
+    query('#cake-flavor').value = doc.flavor;
+    query('#studio-work-count').textContent = studio.works.length;
+    query('#studio-object-count').textContent = `${doc.decorations.length} 個裝飾 · ${doc.strokes.length} 筆奶油`;
+    query('[data-action=undo]').disabled = !studio.past.length;
+    query('[data-action=redo]').disabled = !studio.future.length;
+    query('[data-action=clear]').disabled = !doc.decorations.length && !doc.strokes.length;
+    refreshSelection(); renderer.render();
+  };
+  const unsubscribe = subscribe(gameState => { studio = gameState.studio; refresh(); });
+  const select = id => { selectedId = id; refreshSelection(); renderer.render(); };
+  const pointers = bindStudioPointers({
+    canvas, root, ctx: renderer.ctx, getDocument, getMode: () => mode, getMaterial: () => activeMaterial,
+    getBrush: () => ({ color: query('#brush-color').value, size: Number(query('#brush-size').value) }),
+    select, live(doc) { liveDocument = doc; renderer.render(); }, notify: toast,
+    commit(action) {
+      if (action.kind === 'document') { persist(action.document); refreshSelection(); return; }
+      if (studio.draft.decorations.length >= LIMITS.decorations) { toast(`每份蛋糕最多 ${LIMITS.decorations} 個裝飾，可先刪除部分素材。`); return; }
+      const item = createDecoration(action.type, action.point); selectedId = item.id;
+      edit(doc => doc.decorations.push(item));
+    },
+  });
+  const performHistory = action => { pointers.cancel(); liveDocument = null; setStatus(action === 'undo' ? undoCake() : redoCake()); };
+  const deleteSelected = () => { if (!selectedId) return; edit(doc => { doc.decorations = doc.decorations.filter(item => item.id !== selectedId); }); };
+
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.dataset.mode) { pointers.cancel(); setMode(button.dataset.mode); return; }
+    if (button.dataset.shape) { edit(doc => { doc.shape = button.dataset.shape; }); return; }
+    if (button.dataset.layers) { edit(doc => { doc.layers = Number(button.dataset.layers); }); return; }
+    if (button.dataset.colorField) { edit(doc => { doc[button.dataset.colorField] = button.dataset.color; }); return; }
+    if (button.dataset.material) {
+      activeMaterial = button.dataset.material;
+      setMode(mode === 'drag' ? 'drag' : 'click'); refresh(); return;
+    }
+    const action = button.dataset.action;
+    if (action === 'undo' || action === 'redo') performHistory(action);
+    if (action === 'delete') deleteSelected();
+    if (action === 'clear') edit(doc => { doc.decorations = []; doc.strokes = []; });
+    if (action === 'preview' || action === 'finish') openCakePreview(studio.draft, action === 'finish');
+    if (action === 'library') openWorkLibrary(toast);
+  }, listenerOptions);
+
+  root.addEventListener('input', event => {
+    const input = event.target;
+    if (input.id === 'brush-size') { query('#brush-size-value').textContent = input.value; return; }
+    if (input.dataset.customColor) {
+      liveDocument ||= clone(studio.draft); liveDocument[input.dataset.customColor] = input.value; renderer.render(); return;
+    }
+    if (!input.dataset.transform || !selectedId) return;
+    liveDocument ||= clone(studio.draft);
+    const item = liveDocument.decorations.find(item => item.id === selectedId);
+    if (!item) return;
+    item[input.dataset.transform] = Number(input.value) / (input.dataset.transform === 'scale' ? 100 : 1);
+    query(input.dataset.transform === 'scale' ? '#scale-value' : '#rotation-value').textContent = `${input.value}${input.dataset.transform === 'scale' ? '%' : '°'}`;
+    renderer.render();
+  }, listenerOptions);
+
+  root.addEventListener('change', event => {
+    const input = event.target;
+    if (input.id === 'cake-flavor') { edit(doc => { doc.flavor = input.value; doc.spongeColor = FLAVORS.find(flavor => flavor.id === input.value).color; }); return; }
+    if ((input.dataset.transform || input.dataset.customColor) && liveDocument) { persist(liveDocument); return; }
+    if (input.dataset.position && selectedId) {
+      if (!Number.isFinite(input.valueAsNumber)) { refreshSelection(); return; }
+      edit(doc => { const item = doc.decorations.find(item => item.id === selectedId); if (item) item[input.dataset.position] = clamp(input.valueAsNumber, 0, input.dataset.position === 'x' ? STAGE.width : STAGE.height); });
+    }
+  }, listenerOptions);
+
+  root.addEventListener('keydown', event => {
+    if (event.target.closest('input, select, textarea') || window.document.querySelector('#game-dialog').open) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault(); performHistory(event.shiftKey ? 'redo' : 'undo'); return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); performHistory('redo'); return; }
+    if (event.key === 'Escape') { pointers.cancel(); select(null); setMode('select'); return; }
+    if (!selectedId || event.target !== canvas) return;
+    if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); deleteSelected(); return; }
+    const directions = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
+    if (directions[event.key]) {
+      event.preventDefault(); const [dx,dy] = directions[event.key], step = event.shiftKey ? 10 : 1;
+      edit(doc => { const item = doc.decorations.find(item => item.id === selectedId); item.x = clamp(item.x + dx * step, 0, STAGE.width); item.y = clamp(item.y + dy * step, 0, STAGE.height); });
+    }
+  }, listenerOptions);
+
+  MATERIALS.forEach(material => {
+    const mini = query(`[data-material="${material.type}"] canvas`), ctx = mini.getContext('2d');
+    ctx.translate(20, 20); drawSprite(ctx, material.type, 32, 32);
+  });
+  setMode(mode); refresh();
+  return () => { unsubscribe(); abort.abort(); pointers.destroy(); renderer.destroy(); };
+}

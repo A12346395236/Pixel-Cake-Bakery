@@ -1,4 +1,5 @@
 import { DEFAULT_STATE, SAVE_VERSION, STORAGE_KEY } from '../data/config.js';
+import { normalizeStudio } from '../studio/model.js';
 
 const freshState = () => structuredClone(DEFAULT_STATE);
 const isNumberInRange = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
@@ -19,6 +20,7 @@ export function normalizeSave(data) {
     if (isNumberInRange(data.statistics?.[field], 0, 999999999)) state.statistics[field] = data.statistics[field];
   }
   if (typeof data.settings?.reduceMotion === 'boolean') state.settings.reduceMotion = data.settings.reduceMotion;
+  state.studio = normalizeStudio(data.studio);
   return state;
 }
 

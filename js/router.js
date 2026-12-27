@@ -2,6 +2,7 @@ import { ROUTES } from './data/config.js';
 import { getState } from './state.js';
 import { renderShop } from './pages/shop.js';
 import { renderPlaceholder } from './pages/placeholder.js';
+import { renderStudio } from './pages/studio.js';
 
 let cleanup;
 export function initRouter() {
@@ -11,7 +12,9 @@ export function initRouter() {
     const route = Object.hasOwn(ROUTES, key) ? key : 'shop';
     if (key !== route || !location.hash) history.replaceState(null, '', `#${route}`);
     cleanup?.();
-    cleanup = route === 'shop' ? renderShop(container, getState()) : renderPlaceholder(container, ROUTES[route]);
+    if (route === 'shop') cleanup = renderShop(container, getState());
+    else if (route === 'studio') cleanup = renderStudio(container);
+    else cleanup = renderPlaceholder(container, ROUTES[route]);
     document.querySelectorAll('[data-route]').forEach(link => {
       const active = link.dataset.route === route;
       link.classList.toggle('is-active', active);

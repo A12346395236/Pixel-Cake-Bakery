@@ -1,3 +1,5 @@
+import { createStudio } from '../studio/model.js';
+
 export const STORAGE_KEY = 'pixel-cake-bakery:save:v1';
 export const SAVE_VERSION = 1;
 export const DEFAULT_STATE = {
@@ -5,6 +7,7 @@ export const DEFAULT_STATE = {
   player: { name: '奶油小店長', level: 1, experience: 35, nextLevelExperience: 100, coins: 1280 },
   statistics: { todayRevenue: 0, completedOrders: 0 },
   settings: { reduceMotion: false },
+  studio: createStudio(),
 };
 
 export const ROUTES = {
