@@ -1,14 +1,11 @@
-import { FRUITS, INGREDIENTS, DECOR_INGREDIENT, ORDER_TYPES, CREAM_COLORS } from './catalog.js';
+import { ORDER_TYPES, CREAM_COLORS } from './catalog.js';
 import { MATERIALS, SHAPES, FLAVORS, materialByType } from '../studio/catalog.js';
 
-export function ingredientCost(doc) {
-  const cost={flour:2*doc.layers,egg:doc.layers,butter:doc.layers,cream:2*doc.layers+doc.strokes.length};
-  const flavorKey={vanilla:'vanilla',strawberry:'strawberry',chocolate:'cocoa',matcha:'matcha',lemon:'lemon'}[doc.flavor];
-  cost[flavorKey]=(cost[flavorKey]||0)+doc.layers;
-  doc.decorations.forEach(item=>{const key=DECOR_INGREDIENT[item.type];if(key)cost[key]=(cost[key]||0)+1;});
-  return cost;
-}
-export const shortages = (inventory,cost) => Object.entries(cost).filter(([key,count])=>(inventory.items[key]||0)<count).map(([key,count])=>({key,label:INGREDIENTS[key].label,needed:count,available:inventory.items[key]||0}));
+import { ingredientCost as recipeCost } from '../market/recipe.js';
+// Existing callers of the order API calculate costs for pre-shop works.
+export const ingredientCost = doc => recipeCost(doc, 1);
+export { shortages } from '../market/recipe.js';
+
 export function isDecorationOnCake(doc,item) {
   if(item.x-item.width*item.scale/2<0||item.x+item.width*item.scale/2>600||item.y-item.height*item.scale/2<0||item.y+item.height*item.scale/2>480)return false;
   for(let i=0;i<doc.layers;i++) {
@@ -30,7 +27,7 @@ export function gradeCake(order,doc,customer) {
   add('蛋糕口味',FLAVORS.find(f=>f.id===r.flavor).label,FLAVORS.find(f=>f.id===doc.flavor).label,doc.flavor===r.flavor,20);
   add('奶油顏色',CREAM_COLORS.find(c=>c.value===r.creamColor).label,CREAM_COLORS.find(c=>c.value===doc.creamColor)?.label||doc.creamColor,doc.creamColor.toLowerCase()===r.creamColor.toLowerCase(),15);
   if(r.layers)add('蛋糕層數',`${r.layers} 層`,`${doc.layers} 層`,doc.layers===r.layers,15);
-  if(r.fruitCount){const count=doc.decorations.filter(d=>FRUITS.includes(d.type)).length;add('水果裝飾',`至少 ${r.fruitCount} 個`,`${count} 個`,count>=r.fruitCount,15);}
+  if(r.fruitCount){const count=doc.decorations.filter(d=>materialByType(d.type)?.category === '水果').length;add('水果裝飾',`至少 ${r.fruitCount} 個`,`${count} 個`,count>=r.fruitCount,15);}
   if(r.decoration)add('指定裝飾',materialByType(r.decoration).label,doc.decorations.some(d=>d.type===r.decoration)?'已放置':'未放置',doc.decorations.some(d=>d.type===r.decoration),15);
   if(r.allowedTypes){const forbidden=[...new Set(doc.decorations.filter(d=>!r.allowedTypes.includes(d.type)).map(d=>materialByType(d.type).label))];add('限定裝飾材料',r.allowedTypes.map(t=>materialByType(t).label).join('、'),forbidden.length?`超出限制：${forbidden.join('、')}`:'全部符合',!forbidden.length,20);}
   const match=Math.round(checks.reduce((sum,c)=>sum+(c.passed?c.weight:0),0)/checks.reduce((sum,c)=>sum+c.weight,0)*100);

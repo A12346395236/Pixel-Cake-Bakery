@@ -1,5 +1,6 @@
-import { getState, updateState } from '../state.js';
-import { clone, commitDocument, undo, redo, summarizeMaterials } from './model.js';
+import { getState, updateState, transactState } from '../state.js';
+import { clone, commitDocument, undo, redo, normalizeDocument, summarizeMaterials } from './model.js';
+import { ingredientCost, consumeIngredients } from '../market/recipe.js';
 import { LIMITS } from './catalog.js';
 
 export const getStudio = () => getState().studio;
@@ -10,16 +11,26 @@ export function loadWork(id) {
   const work = getStudio().works.find(item => item.id === id);
   return work ? editCake(clone(work.document)) : false;
 }
-export function saveWork(id, name, document, createdAt) {
-  const current = getStudio();
-  if (current.works.length >= LIMITS.works && !current.works.some(item => item.id === id)) return { full: true, saved: false };
-  const saved = updateState(gameState => {
-    const record = { id, name: name.trim().slice(0, 30), createdAt, document: clone(document), materials: summarizeMaterials(document) };
-    const index = gameState.studio.works.findIndex(item => item.id === id);
-    if (index < 0) gameState.studio.works.push(record);
-    else gameState.studio.works[index] = record;
+export function bakeInState(state, id, name, document, createdAt) {
+  if (typeof id !== 'string' || !/^[a-z0-9-]{1,80}$/i.test(id) || !name?.trim() || !Number.isFinite(Date.parse(createdAt)))
+    return { ok: false, message: '作品資訊不完整。' };
+  if (state.studio.works.some(work => work.id === id) || state.orders.usedWorkIds.includes(id))
+    return { ok: false, code: 'duplicate', message: '這份作品已經完成。' };
+  if (state.studio.works.length >= LIMITS.works)
+    return { ok: false, code: 'full', message: `作品櫃最多 ${LIMITS.works} 件，請先移除不需要的作品。` };
+  const recipe = normalizeDocument(document);
+  const consumed = consumeIngredients(state.inventory, ingredientCost(recipe));
+  if (!consumed.ok) return consumed;
+  state.studio.works.push({
+    id, name: name.trim().slice(0, 30), document: recipe, createdAt,
+    materials: summarizeMaterials(recipe), ingredientsPaid: true,
   });
-  return { full: false, saved };
+  return { ok: true };
+}
+
+export async function saveWork(id, name, document, createdAt) {
+  const result = await transactState(state => bakeInState(state, id, name, document, createdAt));
+  return { ...result, saved: result.ok, full: result.code === 'full' };
 }
 export const removeWork = id => updateState(gameState => { gameState.studio.works = gameState.studio.works.filter(work => work.id !== id); });
 

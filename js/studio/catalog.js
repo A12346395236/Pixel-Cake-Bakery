@@ -6,6 +6,8 @@ export const FLAVORS = [
   { id: 'strawberry', label: '草莓蛋糕', color: '#e5a2b4' },
   { id: 'chocolate', label: '可可巧克力', color: '#97705b' },
   { id: 'matcha', label: '日式抹茶', color: '#a8be87' },
+  { id: 'mango', label: '金黃芒果', color: '#e6b05d' },
+  { id: 'caramel', label: '琥珀焦糖', color: '#bd8961' },
   { id: 'lemon', label: '清新檸檬', color: '#e6ce79' },
 ];
 export const COLORS = ['#fff1d4', '#f5b7c8', '#e7bd85', '#97705b', '#c6e5d2', '#bcb0da', '#e78f91', '#6f9d80'];
@@ -22,6 +24,11 @@ export const MATERIALS = [
   { type: 'star', label: '星星糖', category: '糖果', pixels: ['...aa...','...aa...','aaaaaaaa','.abbbba.','..abba..','.ab..ba.','.a....a.','........'], palette: { a:'#d2a457',b:'#ffe3a0' } },
   { type: 'candle', label: '生日蠟燭', category: '蠟燭', pixels: ['...y....','..yoy...','...o....','...aa...','...ab...','...ba...','...ab...','...aa...'], palette: { y:'#f3cd78',o:'#df9b5b',a:'#b08aa9',b:'#ead1e2' } },
   { type: 'bow', label: '粉色蝴蝶結', category: '特殊裝飾', pixels: ['aa....aa','aba..aba','abb aabba'.replaceAll(' ',''),'.abbbba.','..abba..','..a..a..','.aa..aa.','........'], palette: { a:'#ba7c95',b:'#f5b7c8' } },
+  { type: 'kiwi', label: '奇異果片', category: '水果', pixels: ['..aaaa..','.abbbba.','abbcdbba','abdcbdba','abbdccba','abdbcbba','.abbbba.','..aaaa..'], palette: { a:'#9c8058',b:'#a6c171',c:'#e3d69b',d:'#695d49' } },
+  { type: 'peach', label: '甜桃', category: '水果', pixels: ['....ggg.','...sgg..','..aaaa..','.abbabba','abbbabba','abbbabba','.abbbaa.','..aaa...'], palette: { a:'#d99380',b:'#f2bba0',g:'#95ab76',s:'#875f49' } },
+  { type: 'sprinkles', label: '彩色糖珠', category: '糖果', pixels: ['........','..aa.bb.','..aa.bb.','cc..dd..','cc..dd..','..bb.aa.','..bb.aa.','........'], palette: { a:'#de91a6',b:'#8ea6c6',c:'#daaf63',d:'#97ad83' } },
+  { type: 'macaron', label: '馬卡龍', category: '特殊裝飾', pixels: ['........','..aaaa..','.abbbba.','abbbbbba','cccccccc','abbbbbba','.aaaaaa.','........'], palette: { a:'#bf819a',b:'#eeb5c7',c:'#fff0d9' } },
+  { type: 'cookie', label: '小餅乾', category: '特殊裝飾', pixels: ['..aaaa..','.abbbba.','abccbbba','abbbbcba','abcbbbba','abbbccba','.abbbba.','..aaaa..'], palette: { a:'#b78961',b:'#e1b685',c:'#865e4c' } },
   { type: 'flower', label: '小雛菊', category: '特殊裝飾', pixels: ['..wwww..','..wwww..','wwwyywww','wwwyywww','..wwww..','..wwww..','...g....','..ggg...'], palette: { w:'#fff8e6',y:'#d9ae5c',g:'#8aab7a' } },
 ];
 export const materialByType = type => MATERIALS.find(material => material.type === type);

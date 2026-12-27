@@ -1,4 +1,4 @@
-import { subscribe } from '../state.js';
+import { getState, subscribe } from '../state.js';
 import { toast } from '../components/ui.js';
 import { MATERIALS, FLAVORS, LIMITS, STAGE, materialByType } from '../studio/catalog.js';
 import { clone, clamp, createDecoration } from '../studio/model.js';
@@ -7,6 +7,7 @@ import { studioView } from '../studio/view.js';
 import { createCanvasRenderer, drawSprite } from '../studio/renderer.js';
 import { bindStudioPointers } from '../studio/pointer.js';
 import { openCakePreview, openWorkLibrary } from '../studio/works.js';
+import { ingredientCost, shortages } from '../market/recipe.js';
 import { mountStudioOrderBrief } from '../orders/connections.js';
 
 export function renderStudio(container) {
@@ -53,7 +54,7 @@ export function renderStudio(container) {
     query('#material-x').value = item ? Math.round(item.x) : '';
     query('#material-y').value = item ? Math.round(item.y) : '';
   };
-  const refresh = () => {
+  const refresh = (inventory = getState().inventory) => {
     const doc = studio.draft;
     if (!doc.decorations.some(item => item.id === selectedId)) selectedId = null;
     root.querySelectorAll('[data-shape]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.shape === doc.shape)));
@@ -67,9 +68,13 @@ export function renderStudio(container) {
     query('[data-action=undo]').disabled = !studio.past.length;
     query('[data-action=redo]').disabled = !studio.future.length;
     query('[data-action=clear]').disabled = !doc.decorations.length && !doc.strokes.length;
+    const missing = shortages(inventory, ingredientCost(doc));
+    const note = query('#draft-shortage');
+    note.hidden = !missing.length;
+    note.querySelector('span').textContent = missing.length ? '材料不足：' + missing.map(m => `${m.label}缺 ${m.needed - m.available} 份`).join('、') : '';
     refreshSelection(); renderer.render();
   };
-  const unsubscribe = subscribe(gameState => { studio = gameState.studio; refresh(); });
+  const unsubscribe = subscribe(gameState => { studio = gameState.studio; refresh(gameState.inventory); });
   const select = id => { selectedId = id; refreshSelection(); renderer.render(); };
   const pointers = bindStudioPointers({
     canvas, root, ctx: renderer.ctx, getDocument, getMode: () => mode, getMaterial: () => activeMaterial,

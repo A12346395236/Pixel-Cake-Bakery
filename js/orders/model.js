@@ -74,7 +74,7 @@ export function normalizeOrders(input) {
 }
 export function normalizeInventory(input) {
   if(!input||typeof input!=='object'||!input.items)return createInventory();
-  return {items:Object.fromEntries(Object.keys(INGREDIENTS).map(key=>[key,integer(input.items[key])]))};
+  return {items:Object.fromEntries(Object.keys(INGREDIENTS).map(key=>[key,Object.hasOwn(input.items,key) ? integer(input.items[key]) : (key === 'milk' ? INGREDIENTS.milk.initial : 0)]))};
 }
 export function normalizeCustomers(input) {
   return Object.fromEntries(CUSTOMERS.map(c=>[c.id,{satisfaction:integer(input?.[c.id]?.satisfaction,c.satisfaction,0,100),visits:integer(input?.[c.id]?.visits)}]));

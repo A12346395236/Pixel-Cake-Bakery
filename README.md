@@ -2,11 +2,13 @@
 
 奶油香、暖陽，還有剛剛好的甜。一款以原生 HTML、CSS、JavaScript 建立的像素蛋糕店經營遊戲。
 
-目前版本為 **v0.3：首頁、蛋糕 DIY、客人與訂單**。不使用 React、Vue、Angular、Tailwind、Bootstrap 或其他執行依賴；不需要 npm install。所有素材在本機，無外部 CDN。
+目前版本為 **v0.4，包含首頁、蛋糕 DIY、客人訂單與材料商店**。不使用 React、Vue、Angular、Tailwind、Bootstrap 或其他執行依賴；不需要 npm install。所有素材在本機，無外部 CDN。
 
 DIY 操作、模組拆分、Canvas、拖曳、Undo／Redo 與資料流教學，請見 [DIY 程式碼教學](docs/diy-code-guide.md)。專案後續開發沿用 [AGENTS.md](AGENTS.md) 的規則。
 
 新增階段請見 [客人與訂單程式碼教學](docs/orders-code-guide.md)：包含每個模組與函式、事件、資料流、庫存、五星評分及防重複領獎。
+
+本階段的配方、交易函式、事件和驗收結果請見 [材料商店與庫存教學](docs/market-code-guide.md)。
 
 ## 啟動方式
 
@@ -28,13 +30,13 @@ DIY 操作、模組拆分、Canvas、拖曳、Undo／Redo 與資料流教學，�
 - 今日任務清單與任務詳情視窗。
 - 設定視窗：修改店長名稱、減少動態效果、自動存檔。
 - 桌面、平板、手機 RWD、鍵盤操作、Escape 關閉視窗、焦點管理、系統減少動畫偏好。
-- 蛋糕 DIY 製作室：三種形狀、1–3 層、五種口味、蛋糕胚與奶油自訂色、12 種裝飾、拖曳／點擊放置、滑鼠與觸控奶油塗抹。
+- 蛋糕 DIY 製作室：三種形狀、1–3 層、七種口味、蛋糕胚與奶油自訂色、17 種裝飾、拖曳／點擊放置、滑鼠與觸控奶油塗抹。
 - 素材可移動、旋轉、縮放、刪除；完整撤銷／重做、清空、預覽、成品命名、材料與製作日期、儲存作品、作品櫃載入編輯。
 - 草稿、完整筆畫、最近 20 步歷史與作品透過同一個 gameState 自動儲存；舊玩家存檔會保留。
 - 八位像素客人、隨機進店、滿意度、熟客手帳；普通／進階／特殊訂單、接受與倒數、成品交付、五星評分及客人反應。
-- 完整領獎流程，更新金幣、EXP、等級、今日收入與訂單紀錄；交付時才扣起始材料，防止同一作品或訂單重複使用。
+- 完整領獎流程，更新金幣、EXP、等級、今日收入與訂單紀錄；新成品儲存時扣料，舊版成品交付時依舊配方扣料，防止同一作品或訂單重複使用。
 - 首頁顯示店內客人，DIY 顯示已接單需求。訂單交易使用 Web Locks 與儲存成功後提交，需新版瀏覽器及本機 HTTP 來源。
-- 材料商店、圖鑑、裝潢仍為**預留頁**。尚未開發材料購買、自動補貨、圖鑑解鎖、裝潢及每日任務獎勵。
+- 材料商店提供四類商品，可選數量購買；成品缺料時可保留草稿並前往補貨。圖鑑與裝潢目前為預留頁。
 - DAY 01 是本階段的固定展示標籤；任務是未來功能預覽，不會每日重置。今日收入和訂單初始為 0。
 
 ## 資料夾與 HTML
@@ -92,6 +94,7 @@ Pixel Cake Bakery/
 | `scene.css` | 純 CSS 像素店景。固定 640 × 360 座標，由 JavaScript 等比例縮放。 |
 | `responsive.css` | 1500、1190、1020、780、520、350px 等版面調整。手機導覽改為三欄兩排。 |
 | `studio.css` | DIY 三欄編輯器、Canvas、素材、成品／作品櫃及該功能的 RWD。 |
+| `market.css` | 商店棚架、貨架、商品卡片、數量控制、缺料提示與窄螢幕排列。 |
 | `orders.css` | 客人、三類訂單卡、交付／評分／庫存視窗、歷史、首頁客人列及 DIY 訂單提示。 |
 
 ## JavaScript 模組用途
@@ -109,7 +112,7 @@ Pixel Cake Bakery/
 | `components/dialog.js` | 共用原生 dialog、關閉、點擊遮罩、恢復焦點。瀏覽器原生處理模態焦點限制與 Escape。 |
 | `components/bakery-scene.js` | CSS 店景結構與 ResizeObserver 縮放；離開首頁時解除觀察器。 |
 | `pages/shop.js` | 首頁、店景、今日統計、任務摘要及前往製作室入口。 |
-| `pages/placeholder.js` | 商店、圖鑑、裝潢三個共用預留頁。 |
+| `pages/placeholder.js` | 圖鑑、裝潢兩個共用預留頁。 |
 | `pages/studio.js` | 組裝 DIY 介面、控制事件、訂閱共用狀態、更新畫面與離頁清理。 |
 | `studio/catalog.js` | 形狀、口味、顏色、像素素材與容量設定。 |
 | `studio/model.js` | 蛋糕資料、素材物件、驗證、座標、命中測試、歷史與材料摘要。 |
@@ -119,6 +122,8 @@ Pixel Cake Bakery/
 | `studio/view.js` | DIY 介面的初始 HTML 模板。 |
 | `studio/works.js` | 預覽、完成命名、材料／日期、保存、作品櫃載入與確認移除。 |
 | `pages/orders.js` | 訂單中心的組裝、事件、篩選與倒數；離開頁面清理訂閱及計時器。 |
+| `market/catalog.js`、`market/actions.js`、`market/recipe.js` | 商品主檔、採買驗證與配方扣料。 |
+| `pages/market.js` | 商店畫面、分類切換、數量輸入、購買及訂閱。 |
 | `orders/catalog.js` | 八位客人、時限、獎勵、庫存與裝飾對應材料。 |
 | `orders/model.js` | 產生訂單、預設資料、存檔驗證、本地日期。 |
 | `orders/grading.js` | 實際成品評分、裝飾完整度、創意與材料成本。 |
@@ -142,7 +147,7 @@ localStorage key：`pixel-cake-bakery:save:v1`。
 ## 後續擴充
 
 1. **製作室**：目前已完成。未來新增素材沿用 `studio/catalog.js`；配方或製作規則另設資料及 service 模組，不重建製作室。成品由 `getFinishedCake(id)` 或 `getFinishedCakes()` 取得。
-2. **材料與訂單**：目前已完成起始庫存與訂單交付流程。未來材料購買或新交易應沿用 `transactState()`，先驗證餘額，再一次更新材料、金幣及記錄，不另建平行狀態。
+2. **材料與訂單**：已支援商品採買、成品扣料與舊版成品交付。後續新交易應沿用 `transactState()`，先驗證餘額，再一次更新材料、金幣及記錄，不另建平行狀態。
 3. **圖鑑與裝潢**：將解鎖配方與裝飾配置放入存檔；讓 `bakeryScene()` 讀取裝飾配置，保留現有場景座標與共用元件。
 4. **任務**：依實際製作、交付、擺設事件計算進度；新增日期與每日重置規則，以及防止重複領獎的狀態。
 5. **存檔遷移**：新增欄位時，同步調整 `DEFAULT_STATE`、`normalizeSave()`；變更結構需提供版本遷移，不可直接覆蓋玩家既有資料。
@@ -152,4 +157,4 @@ localStorage key：`pixel-cake-bakery:save:v1`。
 
 ## 驗收與預覽
 
-首頁階段請見 [驗收紀錄.md](驗收紀錄.md)，DIY 請見 [DIY 驗收紀錄](docs/diy-validation.md)，最新請見 [客人與訂單驗收紀錄](docs/orders-validation.md)。執行 `npm test` 可測試資料模型。`docs/` 附各階段預覽圖，不參與遊戲執行；全部示範圖使用隔離測試資料，不會放入玩家實際存檔。
+首頁階段請見 [驗收紀錄.md](驗收紀錄.md)，DIY 請見 [DIY 驗收紀錄](docs/diy-validation.md)，訂單請見 [客人與訂單驗收紀錄](docs/orders-validation.md)。執行 `npm test` 可測試資料模型。`docs/` 附各階段預覽圖，不參與遊戲執行；全部示範圖使用隔離測試資料，不會放入玩家實際存檔。

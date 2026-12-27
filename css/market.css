@@ -1,0 +1,45 @@
+.market-page { padding-bottom: 18px; }
+.market-sign { overflow: hidden; border: 2px solid #b99578; background: #fff2d9; box-shadow: 4px 4px #e8d6bc; }
+.market-canopy { height: 16px; border-bottom: 3px solid #c39185; background: repeating-linear-gradient(90deg,#e8a4ac 0 26px,#fff1d4 26px 52px); }
+.market-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 30px 25px; }
+.market-intro .eyebrow { color: #965f50; font-size: 10px; }
+.market-intro h1 { margin: 7px 0; font-size: clamp(24px,3vw,32px); }
+.market-intro p,.market-card p { color: #796353; font-size: 13px; }
+.market-shelf { display: flex; justify-content: center; padding: 0 8px; border-bottom: 7px solid #ae8264; box-shadow: 0 3px #805f50; }
+.market-page img { image-rendering: pixelated; }
+.market-shelf img { width: clamp(40px,4vw,66px); height: auto; aspect-ratio: 1; }
+.market-bar,.market-bar nav,.market-buy,.market-card header { display: flex; align-items: center; gap: 8px; }
+.market-bar { justify-content: space-between; margin: 26px 0 16px; flex-wrap: wrap; }
+.market-bar nav { flex-wrap: wrap; }
+.market-bar button { padding: 9px 14px; background: var(--paper); border: 1px solid #ccae93; color: var(--ink); font: 600 13px var(--font-body); min-height: 40px; }
+.market-bar button[aria-pressed=true] { background: var(--light-pink); border-color: #ac7b83; box-shadow: 2px 2px #ddbab8; }
+.market-bar .text-button { font-size: 12px; }
+.market-bar svg { width: 15px; height: 15px; }
+.market-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 17px; --display: #f8ebd3; }
+.market-grid[data-category=fruit] { --display: #e8efd9; }
+.market-grid[data-category=flavor] { --display: #eee5d9; }
+.market-grid[data-category=decor] { --display: #f7e2e7; }
+.market-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid #d5bda7; background: var(--paper); box-shadow: 3px 3px #e9d9c4; }
+.market-illustration { position: relative; display: grid; place-items: center; min-height: 110px; border-bottom: 3px solid #d6baa1; background-color: var(--display); background-image: radial-gradient(#a086691b 1px,transparent 1px); background-size: 8px 8px; }
+.market-illustration img { width: 80px; height: 80px; }
+.market-illustration small { position: absolute; top: 8px; right: 8px; font-size: 10px; background: #fffbef; color: #695344; padding: 3px 6px; border: 1px solid #d9c7ac; }
+.market-card.is-locked .market-illustration img { filter: saturate(.55); }
+.market-card-body { flex: 1; display: flex; flex-direction: column; padding: 13px 14px 15px; gap: 8px; }
+.market-card header { justify-content: space-between; flex-wrap: wrap; }
+.market-card h2 { font-size: 18px; }
+.market-price { white-space: nowrap; font-size: 14px; font-weight: 700; }
+.market-price i { font: 9px var(--font-pixel); background: #f3d387; border: 1px solid #c59249; color: #795825; padding: 2px; }
+.market-price small,.market-stock { font-size: 11px; }
+.market-card p { line-height: 1.65; flex: 1; }
+.market-stock { color: var(--green); }
+.market-buy { flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 10px; }
+.market-buy label { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.market-buy input { width: 55px; min-height: 36px; padding: 5px; color: var(--ink); border: 1px solid #c7ad95; background: #fffcf4; }
+.market-buy button { flex: 1; min-height: 38px; padding: 6px; font-size: 12px; }
+.market-buy button:disabled { opacity: .75; cursor: default; box-shadow: none; }
+.recipe-stock { margin: 10px 0; padding: 10px 13px; background: #f7f0e3; color: var(--ink); font-size: 13px; }
+.recipe-stock a,.pantry-link { display: inline-block; padding: 5px; color: #83495c; font-weight: 700; text-decoration: underline; }
+@media(max-width:1100px) { .market-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .market-grid { gap: 12px; }.market-intro { padding: 15px; }.market-shelf img { width: 32px; }.market-shelf img:nth-child(-n+2) { display: none; } }
+@media(max-width:520px) { .market-grid { grid-template-columns: 1fr; }.market-card { display: grid; grid-template-columns: 80px minmax(0,1fr); }.market-illustration { border-bottom: 0; border-right: 2px solid #dac3ab; }.market-illustration img { width: 64px; height: 64px; }.market-illustration small { inset: auto auto 7px; }.market-bar button { padding: 8px 9px; }.market-card-body { padding: 10px; }.market-buy label { gap: 3px; }.market-buy input { width: 44px; } }
+.recipe-stock [hidden], .pantry-link[hidden] { display: none; }

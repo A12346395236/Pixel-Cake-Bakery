@@ -5,6 +5,8 @@ import { renderPlaceholder } from './pages/placeholder.js';
 import { renderStudio } from './pages/studio.js';
 import { renderOrders } from './pages/orders.js';
 
+import { renderMarket } from './pages/market.js';
+
 let cleanup;
 export function initRouter() {
   const container = document.querySelector('#page-content');
@@ -16,6 +18,7 @@ export function initRouter() {
     if (route === 'shop') cleanup = renderShop(container, getState());
     else if (route === 'studio') cleanup = renderStudio(container);
     else if (route === 'orders') cleanup = renderOrders(container);
+    else if (route === 'market') cleanup = renderMarket(container);
     else cleanup = renderPlaceholder(container, ROUTES[route]);
     document.querySelectorAll('[data-route]').forEach(link => {
       const active = link.dataset.route === route;

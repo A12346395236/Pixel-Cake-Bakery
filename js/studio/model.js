@@ -45,7 +45,7 @@ export function normalizeStudio(input) {
     if (!work || !validId(work.id) || ids.has(work.id) || typeof work.createdAt !== 'string' || !Number.isFinite(Date.parse(work.createdAt))) return [];
     ids.add(work.id);
     const document = normalizeDocument(work.document);
-    return [{ id: work.id, name: typeof work.name === 'string' && work.name.trim() ? work.name.trim().slice(0, 30) : '我的手作蛋糕', createdAt: work.createdAt, document, materials: summarizeMaterials(document) }];
+    return [{ id: work.id, name: typeof work.name === 'string' && work.name.trim() ? work.name.trim().slice(0, 30) : '我的手作蛋糕', createdAt: work.createdAt, ingredientsPaid: work.ingredientsPaid === true, document, materials: summarizeMaterials(document) }];
   });
   return studio;
 }

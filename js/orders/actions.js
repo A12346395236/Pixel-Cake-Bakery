@@ -1,6 +1,8 @@
 import { CUSTOMERS, customerById, ORDER_TYPES, ORDER_CAPACITY, HISTORY_LIMIT } from './catalog.js';
 import { generateOrder, arrivalDelay, localDate } from './model.js';
-import { gradeCake, ingredientCost, shortages } from './grading.js';
+import { gradeCake } from './grading.js';
+
+import { consumeIngredients, deliveryCost } from '../market/recipe.js';
 
 const fail=(code,message)=>({ok:false,code,message});
 const findOrder=(state,id)=>state.orders.active.find(order=>order.id===id);
@@ -54,11 +56,10 @@ export function deliverOrderInState(state,id,workId,now=Date.now()) {
   if(state.orders.usedWorkIds.includes(workId))return fail('used','這份作品已交付給其他客人，請製作並儲存新的一份。');
   const work=state.studio.works.find(item=>item.id===workId);
   if(!work)return fail('missing-work','找不到這份成品，請先在 DIY 製作室完成並儲存作品。');
-  const costs=ingredientCost(work.document),missing=shortages(state.inventory,costs);
-  if(missing.length)return {...fail('inventory','材料不足，沒有交付蛋糕，也沒有扣除庫存。'),missing};
-  const result=gradeCake(order,work.document,customerById(order.customerId));
-  // All changes occur on one transaction draft, then persist together.
-  Object.entries(costs).forEach(([key,count])=>{state.inventory.items[key]-=count;});
+  const costs = deliveryCost(work);
+  const consumed = consumeIngredients(state.inventory, costs);
+  if (!consumed.ok) return consumed;
+  const result = gradeCake(order, work.document, customerById(order.customerId));
   state.orders.usedWorkIds.push(workId);
   order.status='reviewed';order.result={...result,workId,workName:work.name,document:structuredClone(work.document),costs,deliveredAt:now};
   const progress=state.customers[order.customerId];

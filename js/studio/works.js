@@ -2,13 +2,15 @@ import { openDialog, closeDialog } from '../components/dialog.js';
 import { renderPreview } from './renderer.js';
 import { uid, clone, summarizeMaterials } from './model.js';
 import { getFinishedCakes, saveWork, removeWork, loadWork } from './store.js';
-import { LIMITS } from './catalog.js';
+import { getState, subscribe } from '../state.js';
+import { ingredientCost, shortages } from '../market/recipe.js';
+import { INGREDIENTS } from '../market/catalog.js';
 
 const formatDate = value => new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
 export function openCakePreview(document, finish = false) {
   const snapshot = clone(document), createdAt = new Date().toISOString(), id = uid();
-  openDialog(`<h2 id="dialog-title">${finish ? '甜蜜完成，替它取個名字吧！' : '你的甜蜜作品'}</h2><div class="studio-dialog-preview"><canvas id="finished-cake-preview" role="img" aria-label="目前蛋糕的成品預覽"></canvas></div>${finish ? '<form id="save-cake-form"><label class="field-label" for="cake-name">蛋糕名稱</label><input id="cake-name" class="name-input" maxlength="30" required placeholder="例如：草莓色的午後" aria-describedby="cake-name-help"><span class="field-help" id="cake-name-help">最多 30 個字元</span>' : ''}<div class="studio-result-meta"><h3>使用的材料</h3><ul id="cake-material-summary"></ul><p>製作日期 <time id="cake-created-date"></time></p></div><p class="field-help" id="cake-save-feedback" role="status">${finish ? '按下儲存作品，會保存完整蛋糕資料，之後還能載入編輯。' : '預覽不會改動你的草稿。'}</p><div class="dialog-actions"><button type="button" class="pixel-button secondary" id="close-cake-preview">繼續編輯</button>${finish ? '<button type="submit" class="pixel-button" id="save-cake-button">儲存作品</button>' : ''}</div>${finish ? '</form>' : ''}`, finish ? 'BAKED WITH LOVE' : 'A SWEET PREVIEW');
+  openDialog(`<h2 id="dialog-title">${finish ? '甜蜜完成，替它取個名字吧！' : '你的甜蜜作品'}</h2><div class="studio-dialog-preview"><canvas id="finished-cake-preview" role="img" aria-label="目前蛋糕的成品預覽"></canvas></div>${finish ? '<form id="save-cake-form"><label class="field-label" for="cake-name">蛋糕名稱</label><input id="cake-name" class="name-input" maxlength="30" required placeholder="例如：草莓色的午後" aria-describedby="cake-name-help"><span class="field-help" id="cake-name-help">最多 30 個字元</span><div class="recipe-stock"><strong>本次製作配方</strong><p id="cake-recipe"></p><p id="cake-shortage" role="status"></p><a href="#market" id="cake-restock" hidden>前往材料商店補貨 →</a></div>' : ''}<div class="studio-result-meta"><h3>使用的材料</h3><ul id="cake-material-summary"></ul><p>製作日期 <time id="cake-created-date"></time></p></div><p class="field-help" id="cake-save-feedback" role="status">${finish ? '儲存作品時會扣除配方材料，完成後就能交給客人。' : '預覽不會改動你的草稿。'}</p><div class="dialog-actions"><button type="button" class="pixel-button secondary" id="close-cake-preview">繼續編輯</button>${finish ? '<button type="submit" class="pixel-button" id="save-cake-button">儲存作品</button>' : ''}</div>${finish ? '</form>' : ''}`, finish ? 'BAKED WITH LOVE' : 'A SWEET PREVIEW');
   renderPreview(documentElement('#finished-cake-preview'), snapshot);
   for (const text of summarizeMaterials(snapshot)) { const li = window.document.createElement('li'); li.textContent = text; documentElement('#cake-material-summary').append(li); }
   documentElement('#cake-created-date').textContent = formatDate(createdAt);
@@ -18,16 +20,48 @@ export function openCakePreview(document, finish = false) {
   const input = documentElement('#cake-name');
   input.value = '我的手作蛋糕';
   input.addEventListener('input', () => input.setCustomValidity(''));
-  documentElement('#save-cake-form').addEventListener('submit', event => {
+  const cost = ingredientCost(snapshot);
+  const button = documentElement('#save-cake-button');
+  const feedback = documentElement('#cake-save-feedback');
+  const link = documentElement('#cake-restock');
+  const recipe = documentElement('#cake-recipe');
+  const shortageNote = documentElement('#cake-shortage');
+  const dialog = documentElement('#game-dialog');
+  let busy = false, saved = false;
+  function refresh(state) {
+    if (saved) return;
+    const missing = shortages(state.inventory, cost);
+    recipe.textContent = Object.entries(cost).map(([key, count]) => `${INGREDIENTS[key].label} × ${count}`).join('、');
+    shortageNote.textContent = missing.length
+      ? '材料不足：' + missing.map(m => `${m.label}還缺 ${m.needed - m.available} 份（現有 ${m.available}）`).join('、')
+      : '庫存足夠，可以製作。';
+    link.hidden = !missing.length;
+    button.disabled = busy || !!missing.length;
+  }
+  refresh(getState());
+  const unsubscribe = subscribe(refresh);
+  dialog.addEventListener('close', unsubscribe, { once: true });
+  link.addEventListener('click', closeDialog);
+  documentElement('#save-cake-form').addEventListener('submit', async event => {
     event.preventDefault();
+    if (busy || saved || button.disabled) return;
     if (!input.value.trim()) { input.setCustomValidity('請為蛋糕取個名字，不能只有空白。'); input.reportValidity(); return; }
-    const result = saveWork(id, input.value, snapshot, createdAt);
-    const feedback = documentElement('#cake-save-feedback');
-    if (result.full) { feedback.textContent = `作品櫃最多 ${LIMITS.works} 件。請先在作品櫃移除不需要的作品。`; return; }
-    feedback.textContent = result.saved ? '作品已儲存！可以在製作室上方的「作品櫃」找到它。' : '作品目前只在記憶體中，瀏覽器無法寫入存檔。請釋放儲存空間後重試；重新整理可能遺失。';
-    const button = documentElement('#save-cake-button');
-    button.textContent = result.saved ? '已儲存 ✓' : '重試儲存'; button.disabled = result.saved;
-    input.disabled = result.saved;
+    busy = true;
+    button.disabled = true;
+    const result = await saveWork(id, input.value, snapshot, createdAt);
+    busy = false;
+    saved = result.saved;
+    if (!button.isConnected) return;
+    if (saved) {
+      button.textContent = '已儲存 ✓';
+      input.disabled = true;
+      shortageNote.textContent = '材料已扣除。';
+      link.hidden = true;
+      feedback.textContent = '成品已放入作品櫃，交付時可直接使用。';
+    } else {
+      feedback.textContent = result.message;
+      refresh(getState());
+    }
   });
   input.focus(); input.select();
 }

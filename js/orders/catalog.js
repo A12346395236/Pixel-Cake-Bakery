@@ -19,10 +19,4 @@ export const FRUITS = ['strawberry','cherry','blueberry'];
 export const SPECIAL_DECORATIONS = ['bow','flower','candle'];
 export const ORDER_CAPACITY = 3;
 export const HISTORY_LIMIT = 60;
-// One-time starter supplies. The shop remains a later development phase.
-export const INGREDIENTS = {
-  flour:{label:'麵粉',initial:80},egg:{label:'雞蛋',initial:60},butter:{label:'奶油脂',initial:50},cream:{label:'鮮奶油',initial:100},
-  vanilla:{label:'香草',initial:30},strawberry:{label:'草莓',initial:60},cocoa:{label:'可可粉',initial:30},matcha:{label:'抹茶粉',initial:30},lemon:{label:'檸檬',initial:30},
-  cherry:{label:'櫻桃',initial:40},blueberry:{label:'藍莓',initial:40},chocolate:{label:'巧克力',initial:40},sugar:{label:'糖果糖粒',initial:40},candle:{label:'蠟燭',initial:20},ribbon:{label:'蝴蝶結',initial:20},flower:{label:'食用花',initial:20},
-};
-export const DECOR_INGREDIENT = {cream:'cream',pinkCream:'cream',strawberry:'strawberry',cherry:'cherry',blueberry:'blueberry',chocolate:'chocolate',chocoHeart:'chocolate',candy:'sugar',star:'sugar',candle:'candle',bow:'ribbon',flower:'flower'};
+export { INGREDIENTS, DECOR_INGREDIENT } from '../market/catalog.js';
