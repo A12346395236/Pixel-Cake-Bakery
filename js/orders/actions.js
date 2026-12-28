@@ -1,3 +1,4 @@
+import { attachMenu } from '../menu/catalog.js';
 import { tierFor, arrivalPool } from '../decor/catalog.js';
 import { CUSTOMERS, customerById, ORDER_TYPES, HISTORY_LIMIT } from './catalog.js';
 import { generateOrder, arrivalDelay, localDate } from './model.js';
@@ -21,7 +22,7 @@ export function rollRevenueDate(state,now) {
 function addGuest(state,type,now,random) {
   const available=CUSTOMERS.filter(c=>isUnlocked(state,c.id) && !state.orders.active.some(o=>o.customerId===c.id));
   const customer=available[Math.min(available.length-1,Math.floor(random()*available.length))];
-  const order=generateOrder(customer.id,type,now,random);
+  const order=attachMenu(generateOrder(customer.id,type,now,random),state,random);
   state.orders.active.push(order);state.customers[customer.id].visits++;
   return order;
 }

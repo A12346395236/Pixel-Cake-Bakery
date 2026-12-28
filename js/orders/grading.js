@@ -41,5 +41,5 @@ export function gradeCake(order,doc,customer) {
   let stars=score>=90?5:score>=75?4:score>=55?3:score>=30?2:1;
   if(checks.some(c=>c.label==='限定裝飾材料'&&!c.passed))stars=Math.min(stars,3);
   const factor=.2+stars*.16,definition=ORDER_TYPES[order.type];
-  return {score,stars,match,integrity,creativity,checks:checks.map(({weight,...check})=>check),coins:Math.round(definition.coins*factor),experience:Math.round(definition.experience*factor),reaction:stars>=5?'太喜歡了！這正是我想像中的甜蜜，謝謝你！':stars===4?'好可愛的蛋糕！下次再幫我留意一下小細節吧。':stars===3?'謝謝你的心意，有幾個地方和我的期待不太一樣。':'我收到了，不過希望下次能更接近訂單的要求。'};
+  return {score,stars,match,integrity,creativity,checks:checks.map(({weight,...check})=>check),coins:Math.round((order.menu?.price||definition.coins)*factor),experience:Math.round(definition.experience*factor),reaction:stars>=5?'太喜歡了！這正是我想像中的甜蜜，謝謝你！':stars===4?'好可愛的蛋糕！下次再幫我留意一下小細節吧。':stars===3?'謝謝你的心意，有幾個地方和我的期待不太一樣。':'我收到了，不過希望下次能更接近訂單的要求。'};
 }

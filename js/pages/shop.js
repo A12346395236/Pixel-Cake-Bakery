@@ -1,3 +1,4 @@
+import { mountMenu } from '../menu/view.js';
 import { mountHomeRooms } from '../decor/scene.js';
 import { dayFor } from '../growth/model.js';
 import { DAILY_TASKS } from '../data/config.js';
@@ -10,6 +11,7 @@ export function renderShop(container, state) {
     <div class="page-heading"><div><h1 id="page-title">我的小小蛋糕店 <span class="welcome-spark" aria-hidden="true">✦</span></h1><p>奶油香、暖陽，還有剛剛好的甜。美好的一天開始了。</p></div><div class="day-badge">${icon('sun')} DAY 01 <span>晴朗好日子</span></div></div>
     <div class="dashboard-grid"><div class="shop-column">
       <section class="panel"><div class="scene-header"><h2><span aria-hidden="true">⌂</span> 奶油小屋</h2><span class="scene-label"><i></i> 首頁店景預覽</span></div><nav class="home-rooms" aria-label="參觀店鋪區域" hidden></nav>${bakeryScene()}<div class="scene-caption"><span><span class="caption-spark" aria-hidden="true">✧</span> 今天也要，把小小的幸福分享出去。</span><small>YOUR LITTLE HAPPY PLACE</small></div></section>
+      <details class="shop-menu panel"><summary>今日供應菜單</summary><div data-counter-menu></div></details>
       <section class="shop-guests-strip" id="shop-guests" aria-label="店內客人"></section>
       <div class="stats-grid" aria-label="營業資訊">
         <div class="stat-card"><span class="stat-icon">${icon('basket')}</span><div><p>今日營業收入</p><div class="stat-value"><span id="revenue-count">${number(state.statistics.todayRevenue)}</span><small>金幣</small></div></div></div>
@@ -23,10 +25,11 @@ export function renderShop(container, state) {
     <section class="journey-card"><span class="journey-cake">${icon('cake')}</span><div class="journey-copy"><h2>準備好，開始你的烘焙日常了嗎？</h2><p>走進蛋糕製作室，先看看下一段甜蜜旅程。</p></div><a class="pixel-button" href="#studio">前往製作室 ${icon('arrow')}</a></section>
   </section>`;
   updateShopStatistics(state);
+  const stopMenu=mountMenu(container.querySelector('[data-counter-menu]'));
   const stopRooms = mountHomeRooms(container);
   const stopScene = mountBakeryScene(container);
   const stopGuests = mountShopCustomers(container.querySelector('#shop-guests'));
-  return () => { stopRooms(); stopScene(); stopGuests(); };
+  return () => { stopMenu(); stopRooms(); stopScene(); stopGuests(); };
 }
 
 export function updateShopStatistics(state) {

@@ -1,5 +1,5 @@
 import { UNLOCKS, isUnlocked } from '../growth/rules.js';
-import { getState, subscribe } from '../state.js';
+import { getState, subscribe, transactState } from '../state.js';
 import { toast } from '../components/ui.js';
 import { MATERIALS, FLAVORS, LIMITS, STAGE, materialByType } from '../studio/catalog.js';
 import { clone, clamp, createDecoration } from '../studio/model.js';
@@ -9,15 +9,30 @@ import { createCanvasRenderer, drawSprite } from '../studio/renderer.js';
 import { bindStudioPointers } from '../studio/pointer.js';
 import { openCakePreview, openWorkLibrary } from '../studio/works.js';
 import { ingredientCost, shortages } from '../market/recipe.js';
-import { mountStudioOrderBrief } from '../orders/connections.js';
+import { mountWorkbench } from '../menu/workbench.js';
+import { openDirectDelivery, openRestock } from '../menu/dialogs.js';
 
 export function renderStudio(container) {
   container.innerHTML = studioView();
   const root = container.querySelector('.studio-page'), canvas = root.querySelector('#cake-canvas');
-  const orderBrief = document.createElement('section');
-  orderBrief.className = 'studio-order-brief';
-  root.querySelector('.page-heading').after(orderBrief);
-  const stopOrderBrief = mountStudioOrderBrief(orderBrief);
+  const workflow=document.createElement('aside');
+  workflow.className='studio-workflow';
+  const options=root.querySelector('.studio-options'),center=root.querySelector('.studio-center');
+  const settings=document.createElement('details');
+  settings.className='workshop-base-settings';settings.open=false;
+  settings.innerHTML='<summary>蛋糕形狀、層數與顏色</summary>';
+  settings.append(options);center.prepend(settings);
+  root.querySelector('.studio-grid').prepend(workflow);
+  const materials=document.createElement('div');
+  materials.className='workshop-materials';
+  materials.innerHTML='<p data-workshop-materials></p><button type="button" class="text-button" data-workshop-restock>工坊補貨 →</button>';
+  root.querySelector('.studio-tools').before(materials);
+  const direct=document.createElement('button');
+  direct.type='button';direct.className='studio-finish';direct.dataset.directFinish='';
+  direct.textContent='完成並交付顧客';
+  root.querySelector('.studio-tools').append(direct);
+  const free=document.createElement('button');free.type='button';free.dataset.freeMode='';free.textContent='自由創作模式';root.querySelector('.studio-tools').append(free);
+  root.querySelector('[data-action=finish]').textContent='自由作品儲存';
   const abort = new AbortController(), listenerOptions = { signal: abort.signal };
   let studio = getStudio(), liveDocument = null, selectedId = null, mode = 'click', activeMaterial = 'strawberry';
   const getDocument = () => liveDocument || studio.draft;
@@ -105,6 +120,7 @@ export function renderStudio(container) {
       edit(doc => doc.decorations.push(item));
     },
   });
+  const stopWorkbench=mountWorkbench(workflow,async()=>{await pendingEdit;pointers.cancel();});
   const performHistory = async action => { pointers.cancel(); liveDocument = null; const saved = await (action === 'undo' ? undoCake() : redoCake()); if (root.isConnected) setStatus(saved); };
   const deleteSelected = () => { if (!selectedId) return; edit(doc => { doc.decorations = doc.decorations.filter(item => item.id !== selectedId); }); };
 
@@ -125,6 +141,11 @@ export function renderStudio(container) {
       activeMaterial = button.dataset.material;
       setMode(mode === 'drag' ? 'drag' : 'click'); refresh(); return;
     }
+    if (button.hasAttribute('data-free-mode')) {await pendingEdit;const result=await transactState(s=>{s.studio.activeOrderId=null;return {ok:true};});toast(result.ok?'已切換自由創作，保留目前草稿。':result.message);return;}
+    if (button.hasAttribute('data-direct-finish')) {
+      await pendingEdit;pointers.cancel();openDirectDelivery();return;
+    }
+    if (button.hasAttribute('data-workshop-restock')) {await pendingEdit;openRestock();return;}
     const action = button.dataset.action;
     if (action === 'undo' || action === 'redo') performHistory(action);
     if (action === 'delete') deleteSelected();
@@ -189,5 +210,5 @@ export function renderStudio(container) {
     ctx.translate(20, 20); drawSprite(ctx, material.type, 32, 32);
   });
   setMode(mode); refresh();
-  return () => { unsubscribe(); stopOrderBrief(); abort.abort(); pointers.destroy(); renderer.destroy(); };
+  return () => { unsubscribe(); stopWorkbench(); abort.abort(); pointers.destroy(); renderer.destroy(); };
 }

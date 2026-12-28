@@ -10,7 +10,7 @@ const validId = value => typeof value === 'string' && /^[a-z0-9-]{1,80}$/i.test(
 export function createDocument() {
   return { shape: 'round', layers: 1, flavor: 'vanilla', spongeColor: '#e7bd85', creamColor: '#fff1d4', decorations: [], strokes: [] };
 }
-export function createStudio() { return { draft: createDocument(), past: [], future: [], works: [] }; }
+export function createStudio() { return { draft: createDocument(), past: [], future: [], works: [], activeOrderId: null }; }
 
 /** Shared validation for drafts, history and saved works. Never trust localStorage. */
 export function normalizeDocument(input) {
@@ -39,6 +39,7 @@ export function normalizeStudio(input) {
   const studio = createStudio();
   if (!input || typeof input !== 'object') return studio;
   studio.draft = normalizeDocument(input.draft);
+  studio.activeOrderId=validId(input.activeOrderId)?input.activeOrderId:null;
   for (const key of ['past', 'future']) if (Array.isArray(input[key])) studio[key] = input[key].slice(-LIMITS.history).map(normalizeDocument);
   const ids = new Set();
   if (Array.isArray(input.works)) studio.works = input.works.slice(0, LIMITS.works).flatMap(work => {

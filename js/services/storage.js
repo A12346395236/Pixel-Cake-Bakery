@@ -32,6 +32,7 @@ export function normalizeSave(data) {
   state.customers = normalizeCustomers(data.customers);
   if (typeof data.statistics?.revenueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.statistics.revenueDate)) state.statistics.revenueDate = data.statistics.revenueDate;
   state.growth = normalizeGrowth(data.growth,state);
+  if (!state.orders.active.some(o=>o.id===state.studio.activeOrderId && o.status==='accepted')) state.studio.activeOrderId=null;
   return state;
 }
 

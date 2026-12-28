@@ -63,7 +63,8 @@ export function normalizeOrders(input,capacity=ORDER_CAPACITY) {
     const result=order.result?normalizeResult(order.result,history):null;
     if(['reviewed','completed'].includes(order.status)&&!result)return null;
     ids.add(order.id);
-    return {id:order.id,customerId:order.customerId,type:order.type,status:order.status,requirements,createdAt:order.createdAt,expiresAt:order.expiresAt,acceptedAt:timestamp(order.acceptedAt)?order.acceptedAt:null,result,...(history?{closedAt:timestamp(order.closedAt)?order.closedAt:order.expiresAt}:{})};
+    const menu=order.menu && idValid(order.menu.id) && typeof order.menu.name==='string' && Number.isSafeInteger(order.menu.price) && order.menu.price>0 && order.menu.price<=1000 ? {id:order.menu.id,name:order.menu.name.slice(0,60),price:order.menu.price} : null;
+    return {...(menu?{menu}:{}),id:order.id,customerId:order.customerId,type:order.type,status:order.status,requirements,createdAt:order.createdAt,expiresAt:order.expiresAt,acceptedAt:timestamp(order.acceptedAt)?order.acceptedAt:null,result,...(history?{closedAt:timestamp(order.closedAt)?order.closedAt:order.expiresAt}:{})};
   };
   if(Array.isArray(input.active))orders.active=input.active.slice(0,capacity).map(o=>normalizeOrder(o,false)).filter(Boolean);
   if(Array.isArray(input.history))orders.history=input.history.slice(-HISTORY_LIMIT).map(o=>normalizeOrder(o,true)).filter(Boolean);
