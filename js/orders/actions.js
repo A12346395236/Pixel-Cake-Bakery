@@ -1,4 +1,5 @@
-import { CUSTOMERS, customerById, ORDER_TYPES, ORDER_CAPACITY, HISTORY_LIMIT } from './catalog.js';
+import { tierFor, arrivalPool } from '../decor/catalog.js';
+import { CUSTOMERS, customerById, ORDER_TYPES, HISTORY_LIMIT } from './catalog.js';
 import { generateOrder, arrivalDelay, localDate } from './model.js';
 import { gradeCake } from './grading.js';
 
@@ -25,7 +26,7 @@ function addGuest(state,type,now,random) {
   return order;
 }
 export function shouldSyncOrders(state,now=Date.now()) {
-  return !state.orders.initialized||state.statistics.revenueDate!==localDate(now)||state.orders.active.some(o=>o.status!=='reviewed'&&o.expiresAt<=now)||(state.orders.active.length<ORDER_CAPACITY&&state.orders.nextArrivalAt<=now);
+  return !state.orders.initialized||state.statistics.revenueDate!==localDate(now)||state.orders.active.some(o=>o.status!=='reviewed'&&o.expiresAt<=now)||(state.orders.active.length<tierFor(state.shopDecor.level).capacity&&state.orders.nextArrivalAt<=now);
 }
 export function syncOrdersInState(state,now=Date.now(),random=Math.random) {
   rollRevenueDate(state,now);
@@ -40,9 +41,8 @@ export function syncOrdersInState(state,now=Date.now(),random=Math.random) {
     archive(state,{...order,status:'expired',closedAt:now});expired++;
   }
   let arrivals=0;
-  if(state.orders.active.length<ORDER_CAPACITY&&state.orders.nextArrivalAt<=now){
-    const types=['normal','normal','advanced','advanced','special'];
-    if (isUnlocked(state,'festival')) types.push('festival');
+  if(state.orders.active.length<tierFor(state.shopDecor.level).capacity&&state.orders.nextArrivalAt<=now){
+    const types=arrivalPool(state.shopDecor.level,isUnlocked(state,'festival'));
     addGuest(state,types[Math.min(types.length-1,Math.floor(random()*types.length))],now,random);arrivals++;
     state.orders.nextArrivalAt=now+arrivalDelay(random);
   }

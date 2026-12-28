@@ -1,3 +1,4 @@
+import { createDecor } from '../decor/model.js';
 import { createGrowth } from '../growth/model.js';
 import { createStudio } from '../studio/model.js';
 import { createOrders, createInventory, createCustomers } from '../orders/model.js';
@@ -11,6 +12,7 @@ export const DEFAULT_STATE = {
   statistics: { todayRevenue: 0, completedOrders: 0 },
   settings: { reduceMotion: false },
   growth: createGrowth(),
+  shopDecor: createDecor(),
   studio: createStudio(),
   orders: createOrders(),
   inventory: createInventory(),

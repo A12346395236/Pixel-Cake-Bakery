@@ -1,3 +1,5 @@
+import { normalizeDecor } from '../decor/model.js';
+import { tierFor } from '../decor/catalog.js';
 import { normalizeGrowth } from '../growth/model.js';
 import { DEFAULT_STATE, SAVE_VERSION, STORAGE_KEY } from '../data/config.js';
 import { normalizeStudio } from '../studio/model.js';
@@ -24,7 +26,8 @@ export function normalizeSave(data) {
   }
   if (typeof data.settings?.reduceMotion === 'boolean') state.settings.reduceMotion = data.settings.reduceMotion;
   state.studio = normalizeStudio(data.studio);
-  state.orders = normalizeOrders(data.orders);
+  state.shopDecor = normalizeDecor(data.shopDecor);
+  state.orders = normalizeOrders(data.orders,tierFor(state.shopDecor.level).capacity);
   state.inventory = normalizeInventory(data.inventory);
   state.customers = normalizeCustomers(data.customers);
   if (typeof data.statistics?.revenueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.statistics.revenueDate)) state.statistics.revenueDate = data.statistics.revenueDate;

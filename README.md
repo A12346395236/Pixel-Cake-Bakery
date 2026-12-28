@@ -2,7 +2,9 @@
 
 奶油香、暖陽，還有剛剛好的甜。一款以原生 HTML、CSS、JavaScript 建立的像素蛋糕店經營遊戲。
 
-目前版本為 **v0.5，包含玩家成長、成就、蛋糕圖鑑，以及原有店鋪、製作室、訂單和商店**。不使用 React、Vue、Angular、Tailwind、Bootstrap 或其他執行依賴；不需要 npm install。所有素材在本機，無外部 CDN。
+目前版本為 **v0.6，包含店鋪裝潢與升級、玩家成長、成就、蛋糕圖鑑、製作室、訂單和材料商店**。所有素材在本機，無須安裝 npm 套件。
+
+八類裝潢、三個區域、接待上限、存檔資料流與驗收見 [店鋪裝潢與升級教學](docs/decor-code-guide.md)。共用存檔新增 `shopDecor`，分開保存已擁有款式、各區配置及店鋪等級。
 
 DIY 操作、模組拆分、Canvas、拖曳、Undo／Redo 與資料流教學，請見 [DIY 程式碼教學](docs/diy-code-guide.md)。專案後續開發沿用 [AGENTS.md](AGENTS.md) 的規則。
 

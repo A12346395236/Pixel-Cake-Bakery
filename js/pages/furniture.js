@@ -1,10 +1,12 @@
+import { mountDecorEditor } from '../decor/editor.js';
 import { getState, subscribe, transactState } from '../state.js';
 import { toast } from '../components/ui.js';
 import { UNLOCKS, isUnlocked } from '../growth/rules.js';
 import { placeFurniture } from '../growth/actions.js';
 
 export function renderFurniture(container) {
-  container.innerHTML = `<section class="page folio"><header class="page-heading"><div><span class="eyebrow">THE WINDOW CORNER</span><h1>店鋪裝潢</h1><p>挑一件成長家具，擺在店裡的展示角。</p></div><a class="pixel-button secondary" href="#shop">回店裡看看</a></header><div class="unlock-list" id="furniture-list"></div></section>`;
+  container.innerHTML = `<section class="page folio"><header class="page-heading"><div><span class="eyebrow">BAKERY WORKSHOP</span><h1>店鋪裝潢</h1><p>預覽各區的款式與位置，再套用喜歡的配置。</p></div><a class="pixel-button secondary" href="#shop">回店裡看看</a></header><div id="decor-editor"></div><section class="decor-growth"><h2>成長家具展示角</h2><p>在奶油小屋的櫃檯上擺一件已解鎖的收藏。</p><div class="unlock-list" id="furniture-list"></div></section></section>`;
+  const stopEditor=mountDecorEditor(container.querySelector('#decor-editor'));
   const list = container.querySelector('#furniture-list');
   function render(state) {
     list.innerHTML = UNLOCKS.filter(u=>u.kind==='店鋪家具').map(u=>{
@@ -21,5 +23,6 @@ export function renderFurniture(container) {
     if (!result.ok) render(getState());
   });
   render(getState());
-  return subscribe(render);
+  const stopGrowth=subscribe(render);
+  return ()=>{stopEditor();stopGrowth();};
 }

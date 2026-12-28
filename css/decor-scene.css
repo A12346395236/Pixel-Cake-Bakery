@@ -1,0 +1,50 @@
+/* Offsets use the same unscaled coordinate space as the original shop. */
+.scene-world .counter,.scene-world .baker { translate:var(--counter-offset,0 0); }
+.scene-world .chair,.scene-world .cafe-table { translate:var(--seating-offset,0 0); }
+.scene-world .floor-plant:not(.right) { translate:var(--plant-offset,0 0); }
+.scene-world .shop-sign { translate:var(--sign-offset,0 0); }
+.scene-world .shop-window { translate:var(--window-offset,0 0); }
+.scene-world[data-area=hall]:after { translate:var(--counter-offset,0 0); }
+
+.scene-world[data-wall=mint-wall] { background-color:#dae9d4; background-image:repeating-linear-gradient(0deg,transparent 0 20px,#a8c5a66e 20px 23px),repeating-linear-gradient(90deg,transparent 0 20px,#a8c5a66e 20px 23px); }
+.scene-world[data-wall=rose-wall] { background-color:#f5dfe1; background-size:24px 32px,auto; background-image:radial-gradient(ellipse 3px 4px at 8px 8px,#c48d9d 90%,transparent 100%),repeating-linear-gradient(90deg,transparent 0 20px,#f0d2d6 20px 24px); }
+.scene-world[data-floor=checker-floor] .shop-floor { background:repeating-conic-gradient(#e3bbb2 0 25%,#f6e5ce 0 50%) 0 0/52px 36px; }
+.scene-world[data-floor=jade-floor] .shop-floor { background:repeating-linear-gradient(45deg,transparent 0 18px,#b4c9b4 18px 21px),repeating-linear-gradient(-45deg,#91b3a2 0 18px,#bbd3bd 18px 21px); }
+.scene-world[data-counter=blush-counter] .counter { background:#dfacb7; border-color:#ac7982; }
+.scene-world[data-counter=blush-counter] .counter:before { background:#aa7580;border-color:#f4d8cd; }
+.scene-world[data-counter=marble-counter] .counter { background:repeating-linear-gradient(132deg,#ececdd 0 17px,#c3ccbd 18px 20px,#e6eada 21px 39px);border-color:#91a496; }
+.scene-world[data-counter=marble-counter] .counter:before { background:#89a497;border-color:#dce1d4; }
+.scene-world[data-seating=sage-seats] { --seat-top:#abba9b;--seat-back:#91af96;--seat-edge:#748b76; }
+.scene-world[data-seating=velvet-seats] { --seat-top:#dbc0d0;--seat-back:#ae95b6;--seat-edge:#8e798f; }
+.scene-world:is([data-seating=sage-seats],[data-seating=velvet-seats]) .cafe-table { background:var(--seat-top);border-color:var(--seat-edge); }
+.scene-world:is([data-seating=sage-seats],[data-seating=velvet-seats]) .chair { background:var(--seat-back);border-color:var(--seat-edge);box-shadow:inset 0 0 0 3px var(--seat-top); }
+.scene-world[data-plant=blossom-plant] { --petal:#e1a2b4;--pot:#dfbb92; }
+.scene-world[data-plant=berry-plant] { --petal:#c66f82;--pot:#bd9286; }
+.scene-world:is([data-plant=blossom-plant],[data-plant=berry-plant]) .plant-leaves:after { content:'';width:9px;height:9px;left:-13px;top:6px;background:var(--petal);box-shadow:17px -8px var(--petal),27px 4px var(--petal),10px 13px var(--petal); }
+.scene-world:is([data-plant=blossom-plant],[data-plant=berry-plant]) .plant-pot { background:var(--pot);border-bottom-color:#aa8273; }
+.scene-world[data-window=blue-window] .shop-window { background:#d1e5e8;border-color:#81a9b4; }
+.scene-world[data-window=blue-window] .window-curtain { background:#a1c3d1; }
+.scene-world[data-window=dusk-window] .shop-window { background:linear-gradient(#a59bc3,#e7b2be);border-color:#9a84a1; }
+.scene-world[data-window=dusk-window] .window-cloud { background:#f7ddac;box-shadow:40px 14px 0 -2px #f7ddac; }
+.scene-world[data-sign=berry-sign] .shop-sign { background:#efd0db;border-color:#b87d90;box-shadow:4px 4px #d9b1b2,inset 0 0 0 3px #fae7e2; }
+.scene-world[data-sign=berry-sign] .shop-sign span { color:#955c72; }
+.scene-world[data-sign=gold-sign] .shop-sign { background:#fae2a5;border-color:#ba944f;box-shadow:4px 4px #c8a876,inset 0 0 0 3px #fff2c4; }
+.scene-world[data-sign=gold-sign] .shop-sign span { color:#886337; }
+.decor-pendant { display:none;left:93px;top:0;width:38px;height:62px;z-index:3;translate:var(--light-offset,0 0); background:linear-gradient(#97785e,#97785e) 18px 0/3px 32px no-repeat; }
+.scene-world:is([data-light=honey-light],[data-light=star-light]) .decor-pendant { display:block; }
+.decor-pendant i { left:1px;top:30px;width:36px;height:24px;background:#e9c475;clip-path:polygon(33% 0,67% 0,67% 16%,80% 16%,80% 37%,90% 37%,90% 60%,100% 60%,100% 100%,0 100%,0 60%,10% 60%,10% 37%,20% 37%,20% 16%,33% 16%);border-bottom:4px solid #bb945c; }
+.decor-pendant:after { content:'';left:13px;top:54px;width:12px;height:5px;background:#ffe4a3; }
+.scene-world[data-light=star-light] .decor-pendant i { background:#baa8ca;border-color:#987eae;clip-path:polygon(50% 0,65% 28%,100% 36%,75% 60%,78% 100%,50% 80%,20% 100%,25% 60%,0 36%,35% 28%);height:33px; }
+.scene-world[data-light=star-light] .decor-pendant:after { display:none; }
+
+.annex-view { display:none; }
+.scene-world:is([data-area=garden],[data-area=terrace]) :is(.display-case,.shelf,.baker,.cat,.awning) { display:none; }
+.scene-world:is([data-area=garden],[data-area=terrace]) .annex-view { display:block;left:175px;top:115px;width:280px;height:93px;border:6px solid #96ad93;background:repeating-linear-gradient(90deg,transparent 0 50px,#98b39b 50px 55px),linear-gradient(#c5e4dc 0 46%,#b2cdaa 46% 68%,#9aba96 68%); }
+.annex-view i { left:14px;bottom:-43px;width:238px;height:13px;background:#ae8c72;border-top:4px solid #d3af8e;box-shadow:0 9px #c6a281; }
+.annex-view i:before,.annex-view i:after { content:'';width:8px;height:27px;background:#967961;top:15px;left:13px; }
+.annex-view i:after { left:216px; }
+.annex-view b { left:12px;bottom:9px;width:11px;height:11px;background:#e1a4b1;box-shadow:21px -5px #f1d395,67px -1px #e5b2c2,82px -10px #f1d395,145px 1px #de9ba8,206px -4px #f2ce8b; }
+.scene-world[data-area=garden][data-wall=cream-wall] { background:repeating-linear-gradient(90deg,#edf0de 0 42px,#dbe4ce 42px 46px); }
+.scene-world[data-area=terrace][data-wall=cream-wall] { background:repeating-linear-gradient(90deg,#e9e0e8 0 42px,#ddd0df 42px 46px); }
+.scene-world[data-area=terrace] .annex-view { border-color:#9587a1;background:linear-gradient(#655f83 0 35%,#9584a3 35% 69%,#b6a4b4 69%); }
+.scene-world[data-area=terrace] .annex-view b { top:14px;left:27px;width:12px;height:12px;background:#f5dca4;box-shadow:2px 2px #f5dca4,33px 8px 0 -4px #fbe6ad,76px -3px 0 -4px #fbe6ad,125px 21px 0 -4px #fbe6ad,190px 4px 0 -4px #fbe6ad; }

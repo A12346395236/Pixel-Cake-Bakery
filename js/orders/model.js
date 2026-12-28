@@ -1,4 +1,4 @@
-import { CUSTOMERS, customerById, ORDER_TYPES, CREAM_COLORS, FRUITS, SPECIAL_DECORATIONS, INGREDIENTS, HISTORY_LIMIT } from './catalog.js';
+import { CUSTOMERS, customerById, ORDER_TYPES, CREAM_COLORS, FRUITS, SPECIAL_DECORATIONS, INGREDIENTS, HISTORY_LIMIT, ORDER_CAPACITY } from './catalog.js';
 import { SHAPES, FLAVORS, MATERIALS } from '../studio/catalog.js';
 import { normalizeDocument } from '../studio/model.js';
 
@@ -52,7 +52,7 @@ function normalizeResult(input,history=false) {
   if(!history)result.document=normalizeDocument(input.document);
   return result;
 }
-export function normalizeOrders(input) {
+export function normalizeOrders(input,capacity=ORDER_CAPACITY) {
   const orders=createOrders();if(!input||typeof input!=='object')return orders;
   orders.initialized=input.initialized===true;orders.nextArrivalAt=timestamp(input.nextArrivalAt)?input.nextArrivalAt:0;
   const ids=new Set();
@@ -65,7 +65,7 @@ export function normalizeOrders(input) {
     ids.add(order.id);
     return {id:order.id,customerId:order.customerId,type:order.type,status:order.status,requirements,createdAt:order.createdAt,expiresAt:order.expiresAt,acceptedAt:timestamp(order.acceptedAt)?order.acceptedAt:null,result,...(history?{closedAt:timestamp(order.closedAt)?order.closedAt:order.expiresAt}:{})};
   };
-  if(Array.isArray(input.active))orders.active=input.active.slice(0,3).map(o=>normalizeOrder(o,false)).filter(Boolean);
+  if(Array.isArray(input.active))orders.active=input.active.slice(0,capacity).map(o=>normalizeOrder(o,false)).filter(Boolean);
   if(Array.isArray(input.history))orders.history=input.history.slice(-HISTORY_LIMIT).map(o=>normalizeOrder(o,true)).filter(Boolean);
   if(Array.isArray(input.usedWorkIds))orders.usedWorkIds=[...new Set(input.usedWorkIds.filter(idValid))];
   if(input.receipts&&typeof input.receipts==='object')for(const [id,receipt]of Object.entries(input.receipts)){
