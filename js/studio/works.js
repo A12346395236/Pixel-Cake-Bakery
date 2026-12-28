@@ -104,12 +104,13 @@ export function openWorkLibrary(notify) {
       article.querySelector('time').textContent = formatDate(work.createdAt);
       article.querySelector('time').dateTime = work.createdAt;
       renderPreview(article.querySelector('canvas'), work.document);
-      article.querySelector('[data-load-work]').addEventListener('click', () => { const saved = loadWork(work.id); closeDialog(); if (location.hash === '#collection') location.hash = 'studio'; notify(saved ? '作品已載入，原草稿可以用撤銷找回。' : '作品已載入，但草稿目前無法寫入存檔。'); });
+      article.querySelector('[data-load-work]').addEventListener('click', async () => { const saved = await loadWork(work.id); closeDialog(); if (location.hash === '#collection') location.hash = 'studio'; notify(saved ? '作品已載入，原草稿可以用撤銷找回。' : '載入未完成，請確認儲存空間後重試。'); });
       const removeButton = article.querySelector('[data-remove-work]');
-      removeButton.addEventListener('click', () => {
+      removeButton.addEventListener('click', async () => {
         if (removeButton.dataset.confirm !== 'yes') { removeButton.dataset.confirm = 'yes'; removeButton.textContent = '確定移除？'; return; }
-        const saved = removeWork(work.id); renderList();
-        documentElement('#library-feedback').textContent = saved ? '已移除作品。' : '已從記憶體移除，但瀏覽器無法寫入；重新整理後可能恢復。';
+        removeButton.disabled=true;
+        const saved = await removeWork(work.id); renderList();
+        documentElement('#library-feedback').textContent = saved ? '已移除作品。' : '瀏覽器無法儲存，作品仍保留，請稍後重試。';
       });
       list.append(article);
     });

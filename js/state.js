@@ -10,20 +10,12 @@ const subscribers = new Set();
 export const getState = () => structuredClone(gameState);
 export const isStorageAvailable = () => storageAvailable;
 export function subscribe(listener) { subscribers.add(listener); return () => subscribers.delete(listener); }
-export function saveState() { storageAvailable = writeSave(gameState); return storageAvailable; }
+export async function saveState() { return (await transactState(() => ({ok:true}))).ok; }
 
 /** Later game systems should update state here to keep UI and saves in sync. */
-export function updateState(updater) {
-  // Merge a newer durable snapshot before ordinary synchronous UI edits.
-  const latest = loadSave();
-  if (storageAvailable && latest.available && latest.state.revision > gameState.revision) gameState = latest.state;
-  const draft = getState();
-  updater(draft);
-  draft.revision = gameState.revision + 1;
-  gameState = normalizeSave(draft);
-  const saved = saveState();
-  for (const listener of subscribers) listener(getState());
-  return saved;
+export async function updateState(updater) {
+  const result = await transactState(draft => { updater(draft); return {ok:true}; });
+  return result.ok;
 }
 
 /** Orders require durable, exclusive transactions; failed writes never publish rewards. */
@@ -31,17 +23,18 @@ export async function transactState(updater) {
   if (!globalThis.navigator?.locks?.request) return { ok:false, code:'locks', message:'此瀏覽器不支援安全的遊戲交易，請使用新版 Chrome 或 Edge，並透過本機伺服器開啟。' };
   try {
     return await navigator.locks.request('pixel-cake-bakery:state', () => {
-      if (!storageAvailable) return {ok:false,code:'storage',message:'目前有未能儲存的進度，遊戲交易已暫停。請先確認瀏覽器可儲存進度，再重試。'};
       const latest = loadSave();
-      if (!latest.available) return {ok:false,code:'storage',message:'瀏覽器無法讀取存檔，遊戲交易尚未執行。'};
+      if (!latest.available) { storageAvailable=false; return {ok:false,code:'storage',message:'瀏覽器無法讀取存檔，遊戲交易尚未執行。'}; }
       const draft = latest.state;
       const result = updater(draft);
       if (!result.ok) return result;
       draft.revision++;
       const candidate = normalizeSave(draft);
-      if (!writeSave(candidate)) return {ok:false,code:'storage',message:'瀏覽器無法儲存，這次遊戲交易已取消；請確認儲存空間後重試。'};
+      if (!writeSave(candidate)) { storageAvailable=false; return {ok:false,code:'storage',message:'瀏覽器無法儲存，這次遊戲交易已取消；請確認儲存空間後重試。'}; }
       storageAvailable = true; gameState = candidate;
-      for (const listener of subscribers) listener(getState());
+      for (const listener of subscribers) {
+        try { listener(getState()); } catch (error) { console.error('畫面更新失敗',error); }
+      }
       return result;
     });
   } catch {

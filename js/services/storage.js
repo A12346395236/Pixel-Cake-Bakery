@@ -38,7 +38,9 @@ export function normalizeSave(data) {
 export function loadSave() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return { state: raw ? normalizeSave(JSON.parse(raw)) : freshState(), available: true };
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (raw && (!parsed || parsed.version !== SAVE_VERSION)) return {state:freshState(),available:false};
+    return { state: raw ? normalizeSave(parsed) : freshState(), available: true };
   } catch {
     return { state: freshState(), available: false };
   }

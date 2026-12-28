@@ -12,14 +12,14 @@ export function initSettings() {
     input.focus();
     document.querySelector('#cancel-settings').addEventListener('click', closeDialog);
     input.addEventListener('input', () => input.setCustomValidity(''));
-    document.querySelector('#settings-form').addEventListener('submit', event => {
+    document.querySelector('#settings-form').addEventListener('submit', async event => {
       event.preventDefault();
       const name = input.value.trim();
       if (!name) { input.setCustomValidity('請輸入店長名稱，不能只有空白。'); input.reportValidity(); return; }
       const reduceMotion = document.querySelector('#reduce-motion').checked;
-      const saved = updateState(draft => { draft.player.name = name; draft.settings.reduceMotion = reduceMotion; });
+      const saved = await updateState(draft => { draft.player.name = name; draft.settings.reduceMotion = reduceMotion; });
       closeDialog();
-      toast(saved ? '設定已儲存，歡迎回到你的小店。' : '設定已套用，但瀏覽器無法儲存；重新整理後可能遺失。');
+      toast(saved ? '設定已儲存，歡迎回到你的小店。' : '瀏覽器無法儲存，設定尚未變更，請確認儲存空間後重試。');
     });
   });
 }

@@ -14,6 +14,8 @@ DIY 操作、模組拆分、Canvas、拖曳、Undo／Redo 與資料流教學，�
 
 本階段的操作、經驗規則、收藏資料流與驗收見 [成長、成就與圖鑑教學](docs/growth-code-guide.md)。
 
+最新整合修正、完整流程、測試範圍及非同步儲存 API 說明見 [整合品質報告](docs/quality-report.md)。
+
 ## 啟動方式
 
 1. 電腦需先安裝 Node.js（建議 22 或更新版本）。

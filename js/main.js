@@ -1,4 +1,4 @@
-import { getState, saveState, subscribe } from './state.js';
+import { getState, transactState, subscribe } from './state.js';
 import { renderPlayer, toast } from './components/ui.js';
 import { initDialog } from './components/dialog.js';
 import { updateShopStatistics } from './pages/shop.js';
@@ -25,5 +25,6 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   main.focus({ preventScroll: true });
   main.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
-if (!saveState()) toast('瀏覽器無法儲存進度，目前以暫存模式遊玩。');
+const initialSave = await transactState(() => ({ok:true}));
+if (!initialSave.ok) toast(initialSave.message);
 startCustomerEngine();

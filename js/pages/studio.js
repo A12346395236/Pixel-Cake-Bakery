@@ -26,10 +26,18 @@ export function renderStudio(container) {
   const setStatus = saved => {
     const status = query('#studio-save-status');
     status.dataset.saved = String(saved);
-    status.textContent = saved ? `草稿已自動儲存 · ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}` : '草稿目前只在記憶體中，瀏覽器無法儲存。請勿重新整理，並先釋放儲存空間。';
+    status.textContent = saved ? `草稿已自動儲存 · ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}` : '這次修改未能儲存，請確認儲存空間後重試。';
   };
-  const persist = next => { liveDocument = null; const saved = editCake(next); setStatus(saved); };
-  const edit = mutate => { const next = clone(studio.draft); mutate(next); persist(next); };
+  const persist = async next => { liveDocument = null; const saved = await editCake(next); if (root.isConnected) { if (!saved) refresh(); setStatus(saved); } };
+  let pendingEdit = Promise.resolve();
+  const edit = mutate => {
+    pendingEdit = pendingEdit.then(() => {
+      const next=clone(getStudio().draft);
+      mutate(next);
+      return persist(next);
+    });
+    return pendingEdit;
+  };
   const setMode = next => {
     mode = next; root.dataset.mode = mode;
     root.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
@@ -97,10 +105,16 @@ export function renderStudio(container) {
       edit(doc => doc.decorations.push(item));
     },
   });
-  const performHistory = action => { pointers.cancel(); liveDocument = null; setStatus(action === 'undo' ? undoCake() : redoCake()); };
+  const performHistory = async action => { pointers.cancel(); liveDocument = null; const saved = await (action === 'undo' ? undoCake() : redoCake()); if (root.isConnected) setStatus(saved); };
   const deleteSelected = () => { if (!selectedId) return; edit(doc => { doc.decorations = doc.decorations.filter(item => item.id !== selectedId); }); };
 
-  root.addEventListener('click', event => {
+  root.addEventListener('click', async event => {
+    if (event.target.closest('[data-toggle-materials]')) {
+      const panel=query('.studio-materials'), button=query('[data-toggle-materials]');
+      panel.classList.toggle('is-collapsed');
+      button.setAttribute('aria-expanded',String(!panel.classList.contains('is-collapsed')));
+      return;
+    }
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     if (button.dataset.mode) { pointers.cancel(); setMode(button.dataset.mode); return; }
@@ -115,7 +129,7 @@ export function renderStudio(container) {
     if (action === 'undo' || action === 'redo') performHistory(action);
     if (action === 'delete') deleteSelected();
     if (action === 'clear') edit(doc => { doc.decorations = []; doc.strokes = []; });
-    if (action === 'preview' || action === 'finish') openCakePreview(studio.draft, action === 'finish');
+    if (action === 'preview' || action === 'finish') { await pendingEdit; if (root.isConnected) openCakePreview(getStudio().draft, action === 'finish'); }
     if (action === 'library') openWorkLibrary(toast);
   }, listenerOptions);
 
@@ -136,11 +150,12 @@ export function renderStudio(container) {
 
   root.addEventListener('change', event => {
     const input = event.target;
-    if (input.id === 'cake-flavor') { edit(doc => { doc.flavor = input.value; doc.spongeColor = FLAVORS.find(flavor => flavor.id === input.value).color; }); return; }
+    if (input.id === 'cake-flavor') { const flavorId=input.value; edit(doc => { doc.flavor = flavorId; doc.spongeColor = FLAVORS.find(flavor => flavor.id === flavorId).color; }); return; }
     if ((input.dataset.transform || input.dataset.customColor) && liveDocument) { persist(liveDocument); return; }
     if (input.dataset.position && selectedId) {
       if (!Number.isFinite(input.valueAsNumber)) { refreshSelection(); return; }
-      edit(doc => { const item = doc.decorations.find(item => item.id === selectedId); if (item) item[input.dataset.position] = clamp(input.valueAsNumber, 0, input.dataset.position === 'x' ? STAGE.width : STAGE.height); });
+      const position=input.valueAsNumber, axis=input.dataset.position, id=selectedId;
+      edit(doc => { const item = doc.decorations.find(item => item.id === id); if (item) item[axis] = clamp(position, 0, axis === 'x' ? STAGE.width : STAGE.height); });
     }
   }, listenerOptions);
 
@@ -160,6 +175,15 @@ export function renderStudio(container) {
     }
   }, listenerOptions);
 
+  const fold = document.createElement('button');
+  fold.type='button'; fold.className='studio-material-toggle';
+  fold.dataset.toggleMaterials=''; fold.textContent='裝飾素材與筆刷 ▾';
+  fold.setAttribute('aria-controls','studio-material-body');
+  fold.setAttribute('aria-expanded','true');
+  const panel=query('.studio-materials'), body=document.createElement('div');
+  body.id='studio-material-body';
+  body.append(query('.studio-material-groups'),query('.studio-brush'));
+  panel.append(body); panel.prepend(fold);
   MATERIALS.forEach(material => {
     const mini = query(`[data-material="${material.type}"] canvas`), ctx = mini.getContext('2d');
     ctx.translate(20, 20); drawSprite(ctx, material.type, 32, 32);

@@ -62,6 +62,7 @@ export function bindStudioPointers({ canvas, root, ctx, getDocument, getMode, ge
   };
   const finish = (event, canceled = false) => {
     if (!gesture || event.pointerId !== gesture.pointerId) return;
+    if (!canceled && gesture.kind !== 'palette') move(event);
     const current = gesture; gesture = null; cleanupGhost();
     if (canceled) { live(null); return; }
     if (current.kind === 'palette') {

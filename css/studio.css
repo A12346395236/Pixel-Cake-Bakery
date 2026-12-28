@@ -108,6 +108,13 @@
   .studio-tools button { padding: 7px; }
   .studio-transform-grid { grid-template-columns: 1fr 1fr; gap: 9px 14px; }
 }
+#studio-material-body { display:contents; }
+@media(max-width:620px) { #studio-material-body { display:block; } }
+.studio-material-toggle { display:none; }
+@media(max-width:640px) {
+  .studio-material-toggle { display:block;width:100%;text-align:left;background:#f9e5d8;color:var(--ink);border:1px solid #d1af99;padding:10px;font:600 13px var(--font-body);margin-bottom:10px; }
+  .studio-materials.is-collapsed #studio-material-body,.studio-materials.is-collapsed .studio-panel-heading { display:none; }
+}
 @media (max-width: 1100px) {
   .studio-grid { grid-template-columns: 180px minmax(0, 1fr); gap: 18px; }
   .studio-materials { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 175px; gap: 0 20px; }
