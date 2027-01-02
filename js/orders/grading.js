@@ -30,6 +30,7 @@ export function gradeCake(order,doc,customer) {
   if(r.fruitCount){const count=doc.decorations.filter(d=>materialByType(d.type)?.category === '水果').length;add('水果裝飾',`至少 ${r.fruitCount} 個`,`${count} 個`,count>=r.fruitCount,15);}
   if(r.decoration)add('指定裝飾',materialByType(r.decoration).label,doc.decorations.some(d=>d.type===r.decoration)?'已放置':'未放置',doc.decorations.some(d=>d.type===r.decoration),15);
   if(r.allowedTypes){const forbidden=[...new Set(doc.decorations.filter(d=>!r.allowedTypes.includes(d.type)).map(d=>materialByType(d.type).label))];add('限定裝飾材料',r.allowedTypes.map(t=>materialByType(t).label).join('、'),forbidden.length?`超出限制：${forbidden.join('、')}`:'全部符合',!forbidden.length,20);}
+  if(order.surprise)add('顧客加點',materialByType(order.surprise.type).label,doc.decorations.some(d=>d.type===order.surprise.type)?'已放置':'未放置',doc.decorations.some(d=>d.type===order.surprise.type),15);
   const match=Math.round(checks.reduce((sum,c)=>sum+(c.passed?c.weight:0),0)/checks.reduce((sum,c)=>sum+c.weight,0)*100);
   const positioned=doc.decorations.filter(d=>isDecorationOnCake(doc,d));
   const distinct=positioned.filter((d,index)=>!positioned.slice(0,index).some(other=>Math.hypot(d.x-other.x,d.y-other.y)<8));

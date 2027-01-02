@@ -1,3 +1,5 @@
+import { FLAVORS, MATERIALS } from '../studio/catalog.js';
+import { isUnlocked } from './rules.js';
 import { INGREDIENTS } from '../market/catalog.js';
 
 const bakes = s => s.growth.bakes.length;
@@ -26,5 +28,9 @@ export const BADGES = [
   badge('tier','高塔蛋糕','完成 1 份三層蛋糕',1,s=>s.growth.bakes.filter(b=>b.layers===3).length,40,15),
   badge('regular','街坊好評','完成 5 張訂單',5,orders,100,35),
   badge('daily','今日份的努力','領取 3 次每日任務獎勵',3,s=>s.growth.dailyClaims,50,20),
+  badge('opening','第一次開店','開始經營像素小店',1,s=>Number(s.business.opened),20,10),
+  badge('ten-cakes','十份甜蜜','製作 10 個蛋糕',10,bakes,90,35),
+  badge('thousand','千金小店','累積訂單收入 1,000 金幣',1000,s=>s.business.lifetimeIncome,150,50),
+  badge('berry-kit','草莓素材收藏家','解鎖草莓口味、草莓果實與草莓奶油',3,s=>Number(FLAVORS.some(f=>f.id==='strawberry')&&isUnlocked(s,'strawberry'))+Number(MATERIALS.some(m=>m.type==='pinkCream')&&isUnlocked(s,'pinkCream'))+Number(s.player.level>=INGREDIENTS.strawberry.level),45,20),
   badge('artisan','甜點職人','玩家達到等級 5',5,s=>s.player.level,160,50),
 ];

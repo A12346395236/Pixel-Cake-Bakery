@@ -26,7 +26,7 @@ function addWork(state,doc,id=crypto.randomUUID()) {
   state.studio.works.push({id,name:'測試蛋糕',document:doc,createdAt:new Date(NOW).toISOString(),materials:[]});return id;
 }
 test('original and unlockable profiles have unique IDs, images and distinct preferences',()=>{
-  assert.equal(CUSTOMERS.length,9);assert.equal(new Set(CUSTOMERS.map(c=>c.id)).size,CUSTOMERS.length);assert.equal(new Set(CUSTOMERS.map(c=>c.image)).size,CUSTOMERS.length);
+  assert.equal(CUSTOMERS.length,13);assert.equal(new Set(CUSTOMERS.map(c=>c.id)).size,CUSTOMERS.length);assert.equal(new Set(CUSTOMERS.map(c=>c.image)).size,CUSTOMERS.length);
   for(const c of CUSTOMERS){assert.ok(c.name&&c.personality&&c.favoriteFlavor&&c.favoriteDecoration);assert.equal(c.satisfaction,80);}
 });
 test('initial visitors are random distinct guests covering three order tiers',()=>{

@@ -1,3 +1,4 @@
+import { activeEvent } from '../business/model.js';
 import { attachMenu } from '../menu/catalog.js';
 import { tierFor, arrivalPool } from '../decor/catalog.js';
 import { CUSTOMERS, customerById, ORDER_TYPES, HISTORY_LIMIT } from './catalog.js';
@@ -21,8 +22,13 @@ export function rollRevenueDate(state,now) {
 }
 function addGuest(state,type,now,random) {
   const available=CUSTOMERS.filter(c=>isUnlocked(state,c.id) && !state.orders.active.some(o=>o.customerId===c.id));
-  const customer=available[Math.min(available.length-1,Math.floor(random()*available.length))];
+  const event=activeEvent(state,now);
+  const special=event?.kind==='guest'&&!event.guestArrived?available.find(c=>c.id==='myst'):null;
+  const customer=special||available[Math.min(available.length-1,Math.floor(random()*available.length))];
   const order=attachMenu(generateOrder(customer.id,type,now,random),state,random);
+  if(special)event.guestArrived=true;
+  const extra=customer.extraDecoration || (event?.kind==='request'?'flower':null);
+  if(extra){if(order.requirements.allowedTypes&&!order.requirements.allowedTypes.includes(extra))order.requirements.allowedTypes.push(extra);order.surprise={type:extra,text:customer.extraRequest||'今天想要多一朵食用花！'};order.menu.price=Math.min(1000,order.menu.price+40);}
   state.orders.active.push(order);state.customers[customer.id].visits++;
   return order;
 }
@@ -67,10 +73,13 @@ export function deliverOrderInState(state,id,workId,now=Date.now()) {
   const consumed = consumeIngredients(state.inventory, costs);
   if (!consumed.ok) return consumed;
   const result = gradeCake(order, work.document, customerById(order.customerId));
+  if(customerById(order.customerId).thankYou)result.reaction=result.stars>=4?customerById(order.customerId).thankYou:result.reaction;
   recordReview(state,work,result.stars);
   state.orders.usedWorkIds.push(workId);
   order.status='reviewed';order.result={...result,workId,workName:work.name,document:structuredClone(work.document),costs,deliveredAt:now};
   const progress=state.customers[order.customerId];
+  progress.reviews=(progress.reviews||0)+1;
+  progress.lastReview={stars:result.stars,text:result.reaction};
   progress.satisfaction=Math.round((progress.satisfaction*2+result.stars*20)/3);
   return {ok:true,orderId:id,stars:result.stars};
 }

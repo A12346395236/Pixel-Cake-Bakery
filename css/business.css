@@ -1,0 +1,16 @@
+.business-panel {padding:17px;margin:16px 0;background:#fff9ed;border-top:4px solid #c899a7;}
+.business-event h2 {font-size:19px;margin:7px 0;}.business-event p {font-size:13px;line-height:1.8;}
+.business-event time {display:block;font-size:11px;margin:6px 0;color:#9a6677;}
+.business-totals {display:flex;gap:14px;flex-wrap:wrap;border-block:1px dashed #d7bfa7;padding:12px 0;margin:12px 0;font-size:12px;}
+.business-totals strong {display:block;font-size:16px;margin-top:5px;}
+.business-panel .pixel-button {font-size:12px;min-height:36px;padding:8px;}
+.business-task {display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed #d9c1a8;padding:14px 0;}
+.business-task h3 {font-size:16px;}.business-task p {font-size:12px;margin:5px 0;}.business-task small {font-size:11px;}
+.business-task button {white-space:nowrap;font-size:12px;min-height:40px;padding:7px;}
+.business-report-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0;}
+.business-report-grid>div {padding:13px;background:#f9eedb;border:1px solid #ddc7aa;font-size:12px;}
+.business-report-grid strong {display:block;font-size:19px;margin-top:7px;}
+#business-report-date {padding:9px;background:var(--paper);color:var(--ink);border:1px solid #cfb79b;}
+#business-report-content h3 {font-size:16px;margin:16px 0 8px;}
+#business-report-content p {font-size:13px;line-height:1.8;}
+@media(max-width:520px){.business-panel{padding:12px;}.business-task{align-items:flex-start;}.business-task h3{font-size:14px;}.business-task button{padding:7px 5px;font-size:11px;}.business-totals{gap:11px;}}

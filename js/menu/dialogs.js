@@ -1,3 +1,4 @@
+import { unitPrice } from '../business/model.js';
 import { successFeedback } from '../studio/feedback.js';
 import { getState, transactState } from '../state.js';
 import { prepareOrder, applyProduct, finishAndServe } from './actions.js';
@@ -34,8 +35,8 @@ export function openRestock() {
   function render() {
     const state=getState(),items=shortages(state.inventory,cost);
     list.innerHTML=items.length?items.map(m=>{
-      const p=INGREDIENTS[m.key],amount=Math.min(99,m.needed-m.available),locked=state.player.level<p.level;
-      return `<div class="workshop-stock-row"><span>${p.label} · 缺 ${m.needed-m.available} 份</span><button class="pixel-button secondary" data-restock="${m.key}" data-quantity="${amount}" ${locked||state.player.coins<p.price*amount?'disabled':''}>${locked?'Lv. '+p.level+' 解鎖':'購買 '+amount+' 份 · '+p.price*amount+' 金幣'}</button></div>`;
+      const p=INGREDIENTS[m.key],price=unitPrice(state,m.key),amount=Math.min(99,m.needed-m.available),locked=state.player.level<p.level;
+      return `<div class="workshop-stock-row"><span>${p.label} · 缺 ${m.needed-m.available} 份</span><button class="pixel-button secondary" data-restock="${m.key}" data-quantity="${amount}" data-price="${price}" ${locked||state.player.coins<price*amount?'disabled':''}>${locked?'Lv. '+p.level+' 解鎖':'購買 '+amount+' 份 · '+price*amount+' 金幣'}</button></div>`;
     }).join(''):'<p>材料已充足，關閉視窗即可繼續。</p>';
   }
   list.addEventListener('click',async e=>{
@@ -43,7 +44,7 @@ export function openRestock() {
     if(!b||b.disabled)return;
     b.disabled=true;
     const key=b.dataset.restock,quantity=Number(b.dataset.quantity);
-    const result=await transactState(s=>buyInState(s,key,quantity));
+    const result=await transactState(s=>buyInState(s,key,quantity,Date.now(),Number(b.dataset.price)));
     feedback.textContent=result.ok?'材料已入庫。':result.message;
     render();
   });

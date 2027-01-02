@@ -1,15 +1,16 @@
+export { localDate } from '../business/calendar.js';
+import { localDate } from '../business/calendar.js';
 import { CUSTOMERS, customerById, ORDER_TYPES, CREAM_COLORS, FRUITS, SPECIAL_DECORATIONS, INGREDIENTS, HISTORY_LIMIT, ORDER_CAPACITY } from './catalog.js';
 import { SHAPES, FLAVORS, MATERIALS } from '../studio/catalog.js';
 import { normalizeDocument } from '../studio/model.js';
 
-export const localDate = (now=Date.now()) => {const d=new Date(now);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const integer=(value,fallback=0,min=0,max=999999999)=>Number.isSafeInteger(value)&&value>=min&&value<=max?value:fallback;
 const idValid=value=>typeof value==='string'&&/^[a-z0-9-]{1,80}$/i.test(value);
 const timestamp=value=>Number.isSafeInteger(value)&&value>=0&&value<=8640000000000000;
 const choose=(items,random)=>items[Math.min(items.length-1,Math.max(0,Math.floor(random()*items.length)))];
 export const createOrders = () => ({ initialized:false,active:[],history:[],receipts:{},usedWorkIds:[],nextArrivalAt:0 });
 export const createInventory = () => ({items:Object.fromEntries(Object.entries(INGREDIENTS).map(([key,item])=>[key,item.initial]))});
-export const createCustomers = () => Object.fromEntries(CUSTOMERS.map(c=>[c.id,{satisfaction:c.satisfaction,visits:0}]));
+export const createCustomers = () => Object.fromEntries(CUSTOMERS.map(c=>[c.id,{satisfaction:c.satisfaction,visits:0,reviews:0,lastReview:null}]));
 
 export function generateOrder(customerId,type,now=Date.now(),random=Math.random,id=crypto.randomUUID()) {
   const customer=customerById(customerId),definition=ORDER_TYPES[type];
@@ -64,7 +65,8 @@ export function normalizeOrders(input,capacity=ORDER_CAPACITY) {
     if(['reviewed','completed'].includes(order.status)&&!result)return null;
     ids.add(order.id);
     const menu=order.menu && idValid(order.menu.id) && typeof order.menu.name==='string' && Number.isSafeInteger(order.menu.price) && order.menu.price>0 && order.menu.price<=1000 ? {id:order.menu.id,name:order.menu.name.slice(0,60),price:order.menu.price} : null;
-    return {...(menu?{menu}:{}),id:order.id,customerId:order.customerId,type:order.type,status:order.status,requirements,createdAt:order.createdAt,expiresAt:order.expiresAt,acceptedAt:timestamp(order.acceptedAt)?order.acceptedAt:null,result,...(history?{closedAt:timestamp(order.closedAt)?order.closedAt:order.expiresAt}:{})};
+    const surprise=order.surprise && MATERIALS.some(m=>m.type===order.surprise.type) && typeof order.surprise.text==='string' ? {type:order.surprise.type,text:order.surprise.text.slice(0,120)} : null;
+    return {...(surprise?{surprise}:{}),...(menu?{menu}:{}),id:order.id,customerId:order.customerId,type:order.type,status:order.status,requirements,createdAt:order.createdAt,expiresAt:order.expiresAt,acceptedAt:timestamp(order.acceptedAt)?order.acceptedAt:null,result,...(history?{closedAt:timestamp(order.closedAt)?order.closedAt:order.expiresAt}:{})};
   };
   if(Array.isArray(input.active))orders.active=input.active.slice(0,capacity).map(o=>normalizeOrder(o,false)).filter(Boolean);
   if(Array.isArray(input.history))orders.history=input.history.slice(-HISTORY_LIMIT).map(o=>normalizeOrder(o,true)).filter(Boolean);
@@ -82,6 +84,6 @@ export function normalizeInventory(input) {
   return {items:Object.fromEntries(Object.keys(INGREDIENTS).map(key=>[key,Object.hasOwn(input.items,key) ? integer(input.items[key]) : (key === 'milk' ? INGREDIENTS.milk.initial : 0)]))};
 }
 export function normalizeCustomers(input) {
-  return Object.fromEntries(CUSTOMERS.map(c=>[c.id,{satisfaction:integer(input?.[c.id]?.satisfaction,c.satisfaction,0,100),visits:integer(input?.[c.id]?.visits)}]));
+  return Object.fromEntries(CUSTOMERS.map(c=>[c.id,{satisfaction:integer(input?.[c.id]?.satisfaction,c.satisfaction,0,100),visits:integer(input?.[c.id]?.visits),reviews:integer(input?.[c.id]?.reviews),lastReview:input?.[c.id]?.lastReview&&typeof input[c.id].lastReview.text==='string'?{stars:integer(input[c.id].lastReview.stars,1,1,5),text:input[c.id].lastReview.text.slice(0,180)}:null}]));
 }
 export const arrivalDelay = random => 20000+Math.floor(random()*20001);

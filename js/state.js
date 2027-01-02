@@ -1,3 +1,5 @@
+import { syncBusinessDay } from './business/model.js';
+import { trackBusiness } from './business/tracking.js';
 import { loadSave, normalizeSave, writeSave } from './services/storage.js';
 import { STORAGE_KEY } from './data/config.js';
 
@@ -26,8 +28,11 @@ export async function transactState(updater) {
       const latest = loadSave();
       if (!latest.available) { storageAvailable=false; return {ok:false,code:'storage',message:'瀏覽器無法讀取存檔，遊戲交易尚未執行。'}; }
       const draft = latest.state;
+      syncBusinessDay(draft);
+      const before=structuredClone(draft);
       const result = updater(draft);
       if (!result.ok) return result;
+      trackBusiness(before,draft);
       draft.revision++;
       const candidate = normalizeSave(draft);
       if (!writeSave(candidate)) { storageAvailable=false; return {ok:false,code:'storage',message:'瀏覽器無法儲存，這次遊戲交易已取消；請確認儲存空間後重試。'}; }

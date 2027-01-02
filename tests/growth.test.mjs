@@ -86,8 +86,8 @@ test('the crown unlocks on claim, stays unlocked after reload and uses real suga
   assert.equal(claimBadge(loaded,'first-cake').ok,false);assert.ok(bake(loaded,'royal',doc).ok);
   assert.equal(loaded.inventory.items.sugar,stock-2);
 });
-test('all sixteen achievements can be claimed exactly once from qualified progress',()=>{
-  const s=fresh();assert.equal(BADGES.length,16);
+test('all twenty achievements can be claimed exactly once from qualified progress',()=>{
+  const s=fresh();assert.equal(BADGES.length,20);
   assert.equal(claimBadge(s,'collector').ok,false);
   for(let i=0;i<25;i++){
     const doc=createDocument();doc.flavor=i<10?'strawberry':['vanilla','lemon','matcha'][i%3];
@@ -95,7 +95,7 @@ test('all sixteen achievements can be claimed exactly once from qualified progre
     s.growth.bakes.push(bakeRecord('id-'+i,doc,5));
     s.growth.album.push({id:'id-'+i,name:'test',document:doc,createdAt:new Date().toISOString(),rating:2,recipeVersion:2});
   }
-  s.growth.dailyClaims=3;s.statistics.completedOrders=5;awardXP(s,800);
+  s.growth.dailyClaims=3;s.statistics.completedOrders=5;s.business.opened=true;s.business.lifetimeIncome=1000;awardXP(s,800);
   for(const b of BADGES){assert.ok(claimBadge(s,b.id).ok,b.name);assert.equal(claimBadge(s,b.id).ok,false);}
   assert.deepEqual(roundTrip(s).growth.claims,s.growth.claims);
 });

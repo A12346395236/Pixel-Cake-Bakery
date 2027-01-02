@@ -1,3 +1,4 @@
+import { mountBusiness } from '../business/view.js';
 import { mountMenu } from '../menu/view.js';
 import { mountHomeRooms } from '../decor/scene.js';
 import { dayFor } from '../growth/model.js';
@@ -13,6 +14,7 @@ export function renderShop(container, state) {
       <section class="panel"><div class="scene-header"><h2><span aria-hidden="true">⌂</span> 奶油小屋</h2><span class="scene-label"><i></i> 首頁店景預覽</span></div><nav class="home-rooms" aria-label="參觀店鋪區域" hidden></nav>${bakeryScene()}<div class="scene-caption"><span><span class="caption-spark" aria-hidden="true">✧</span> 今天也要，把小小的幸福分享出去。</span><small>YOUR LITTLE HAPPY PLACE</small></div></section>
       <details class="shop-menu panel"><summary>今日供應菜單</summary><div data-counter-menu></div></details>
       <section class="shop-guests-strip" id="shop-guests" aria-label="店內客人"></section>
+      <section class="business-panel panel" id="business-dashboard" aria-label="營業日常"></section>
       <div class="stats-grid" aria-label="營業資訊">
         <div class="stat-card"><span class="stat-icon">${icon('basket')}</span><div><p>今日營業收入</p><div class="stat-value"><span id="revenue-count">${number(state.statistics.todayRevenue)}</span><small>金幣</small></div></div></div>
         <div class="stat-card"><span class="stat-icon pink">${icon('orders')}</span><div><p>已完成訂單</p><div class="stat-value"><span id="order-count">${number(state.statistics.completedOrders)}</span><small>筆</small></div></div></div>
@@ -25,11 +27,12 @@ export function renderShop(container, state) {
     <section class="journey-card"><span class="journey-cake">${icon('cake')}</span><div class="journey-copy"><h2>準備好，開始你的烘焙日常了嗎？</h2><p>走進蛋糕製作室，先看看下一段甜蜜旅程。</p></div><a class="pixel-button" href="#studio">前往製作室 ${icon('arrow')}</a></section>
   </section>`;
   updateShopStatistics(state);
+  const stopBusiness=mountBusiness(container.querySelector('#business-dashboard'));
   const stopMenu=mountMenu(container.querySelector('[data-counter-menu]'));
   const stopRooms = mountHomeRooms(container);
   const stopScene = mountBakeryScene(container);
   const stopGuests = mountShopCustomers(container.querySelector('#shop-guests'));
-  return () => { stopMenu(); stopRooms(); stopScene(); stopGuests(); };
+  return () => { stopBusiness(); stopMenu(); stopRooms(); stopScene(); stopGuests(); };
 }
 
 export function updateShopStatistics(state) {

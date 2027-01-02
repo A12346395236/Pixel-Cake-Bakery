@@ -1,3 +1,4 @@
+import { unitPrice } from '../business/model.js';
 import { getState, subscribe, transactState } from '../state.js';
 import { CATEGORIES, INGREDIENTS } from '../market/catalog.js';
 import { buyInState, quotePurchase, MAX_QUANTITY } from '../market/actions.js';
@@ -39,10 +40,12 @@ export function renderMarket(container) {
     const quote = quotePurchase(state, key, input.valueAsNumber);
     card.classList.toggle('is-locked', locked);
     card.querySelector('[data-level]').textContent = locked ? `鎖定 · Lv. ${product.level}` : `Lv. ${product.level} 開放`;
+    card.querySelector('.market-price').innerHTML='<i aria-hidden="true">C</i> '+unitPrice(state,key)+' <small>／份</small>';
     card.querySelector('[data-stock]').textContent = state.inventory.items[key];
     input.disabled = locked || pending;
     const button = card.querySelector('[data-buy]');
     button.disabled = pending || !quote.ok;
+    button.dataset.unitPrice=String(unitPrice(state,key));
     button.textContent = quote.ok ? `購買 · ${quote.total} 金幣` : quote.message;
     button.setAttribute('aria-label', `${product.label}，${button.textContent}`);
   }
@@ -71,9 +74,10 @@ export function renderMarket(container) {
     const card = event.target.closest('[data-product]');
     const key = card.dataset.product;
     const quantity = card.querySelector('input').valueAsNumber;
+    const expectedPrice=Number(card.querySelector('[data-buy]').dataset.unitPrice);
     pending = true;
     for (const entry of grid.children) refreshCard(entry);
-    const result = await transactState(draft => buyInState(draft, key, quantity));
+    const result = await transactState(draft => buyInState(draft, key, quantity,Date.now(),expectedPrice));
     pending = false;
     if (!result.ok) toast(result.message);
     else {
@@ -84,8 +88,10 @@ export function renderMarket(container) {
     for (const entry of grid.children) refreshCard(entry);
   });
   showCategory(category);
-  return subscribe(next => {
+  const timer=setInterval(()=>{for(const card of grid.children)refreshCard(card);},1000);
+  const stop=subscribe(next => {
     state = next;
     for (const card of grid.children) refreshCard(card);
   });
+  return ()=>{stop();clearInterval(timer);};
 }

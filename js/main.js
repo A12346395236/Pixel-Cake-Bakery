@@ -1,3 +1,4 @@
+import { initBusiness } from './business/view.js';
 import { getState, transactState, subscribe } from './state.js';
 import { renderPlayer, toast } from './components/ui.js';
 import { initDialog } from './components/dialog.js';
@@ -28,3 +29,4 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 const initialSave = await transactState(() => ({ok:true}));
 if (!initialSave.ok) toast(initialSave.message);
 startCustomerEngine();
+initBusiness();
