@@ -1,3 +1,4 @@
+import { normalizeCompetitions } from '../contests/model.js';
 import { normalizeBusiness } from '../business/model.js';
 import { normalizeDecor } from '../decor/model.js';
 import { tierFor } from '../decor/catalog.js';
@@ -32,6 +33,7 @@ export function normalizeSave(data) {
   state.inventory = normalizeInventory(data.inventory);
   state.customers = normalizeCustomers(data.customers);
   if (typeof data.statistics?.revenueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.statistics.revenueDate)) state.statistics.revenueDate = data.statistics.revenueDate;
+  state.competitions = normalizeCompetitions(data.competitions);
   state.growth = normalizeGrowth(data.growth,state);
   if (!state.orders.active.some(o=>o.id===state.studio.activeOrderId && o.status==='accepted')) state.studio.activeOrderId=null;
   state.business=normalizeBusiness(data.business,state);

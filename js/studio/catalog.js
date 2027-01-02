@@ -14,6 +14,7 @@ export const FLAVORS = [
 export const COLORS = ['#fff1d4', '#f5b7c8', '#e7bd85', '#97705b', '#c6e5d2', '#bcb0da', '#e78f91', '#6f9d80'];
 // Original 8 × 8 pixel sprites. Every placed instance has its own transform.
 export const MATERIALS = [
+  {type:'medalTopper',label:'金獎緞帶糖牌',category:'特殊裝飾',pixels:['..aaaa..','.abbbba.','abbccbba','abbccbba','.abbbba.','..aaaa..','..r..r..','.rr..rr.'],palette:{a:'#b8884a',b:'#f3d28a',c:'#fff6e8',r:'#ce829c'}},
   { type: 'cream', label: '奶油花', category: '奶油', pixels: ['...aa...','..abba..','.abccba.','abbcc bba'.replaceAll(' ',''),'abccccba','.abccba.','..abba..','........'], palette: { a:'#cda88b',b:'#fff6dc',c:'#f2ddbc' } },
   { type: 'pinkCream', label: '草莓奶油', category: '奶油', pixels: ['...aa...','..abba..','.abccba.','abbccbba','abccccba','.abccba.','..abba..','........'], palette: { a:'#c58a98',b:'#ffe2e8',c:'#f1b6c8' } },
   { type: 'strawberry', label: '新鮮草莓', category: '水果', pixels: ['..gg.g..','...gg...','..rrrr..','.rryrrr.','.rrrryr.','..ryrr..','...rr...','........'], palette: { g:'#719a64',r:'#d76d7f',y:'#ffe4b0' } },

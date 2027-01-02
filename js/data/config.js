@@ -1,3 +1,4 @@
+import { createCompetitions } from '../contests/model.js';
 import { createBusiness } from '../business/model.js';
 import { createDecor } from '../decor/model.js';
 import { createGrowth } from '../growth/model.js';
@@ -13,6 +14,7 @@ export const DEFAULT_STATE = {
   statistics: { todayRevenue: 0, completedOrders: 0 },
   settings: { reduceMotion: false },
   growth: createGrowth(),
+  competitions:createCompetitions(),
   business:createBusiness(),
   shopDecor: createDecor(),
   studio: createStudio(),
@@ -22,6 +24,7 @@ export const DEFAULT_STATE = {
 };
 
 export const ROUTES = {
+  contests: {title:'蛋糕比賽',icon:'trophy'},
   shop: { title: '我的店鋪', icon: 'shop' },
   studio: { title: '蛋糕製作室', icon: 'cake', english: 'THE CAKE STUDIO', heading: '下一份甜蜜，從這裡開始。', description: '圍上圍裙，準備把靈感變成蛋糕。未來你將在這裡選擇配方，親手完成屬於小店的招牌甜點。', features: ['配方選擇', '烘焙製作', '奶油與裝飾'] },
   orders: { title: '訂單中心', icon: 'orders', english: 'ORDERS & HAPPY FACES', heading: '每一張訂單，都是一份期待。', description: '客人的甜蜜心願，未來會在這裡送達。接下訂單、完成蛋糕，再把一點幸福送到對方手中。', features: ['顧客委託', '訂單進度', '交付與獎勵'] },

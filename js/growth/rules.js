@@ -1,6 +1,7 @@
 export const BAKE_XP = 20;
 export const DAILY_XP = 25;
 export const UNLOCKS = [
+  {id:'medalTopper',contest:true,kind:'比賽裝飾',name:'金獎緞帶糖牌',route:'studio'},
   { id:'fern', level:1, kind:'店鋪家具', name:'窗邊蕨盆', route:'decor' },
   { id:'milk', level:2, kind:'蛋糕口味', name:'牧場鮮乳', route:'studio' },
   { id:'rosette', level:2, kind:'裝飾素材', name:'玫瑰奶霜', route:'studio' },
@@ -13,6 +14,7 @@ export const UNLOCKS = [
 export function isUnlocked(state, id) {
   const rule = UNLOCKS.find(item => item.id === id);
   if (!rule) return true;
+  if(rule.contest)return state.competitions?.unlocked.includes(id)===true;
   return rule.badge ? state.growth.claims.includes(rule.badge) : state.player.level >= rule.level;
 }
 

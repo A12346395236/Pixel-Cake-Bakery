@@ -23,3 +23,4 @@
 工坊素材分類由 studio/toolbox.js 組裝既有控制，避免重複素材 ID。選取、點擊放置、拖曳及塗抹模式各自處理。視覺回饋放在 studio/feedback.js，遵守減少動態效果且不寫入遊戲資料。
 營業日常沿用 business 模組。trackBusiness() 只在成功交易後累計摘要，金幣、庫存及經驗仍使用原欄位。事件由 business.event 保存，優惠價共用 unitPrice()；領獎與交易需重新驗證日期及期限。既有每日三個任務和成就憑據不可刪除。
 全站環境修飾集中於 css/atmosphere.css，工坊環境使用 components/atmosphere.js；金幣與升級特效使用 components/economy-effects.js 讀取狀態差額，不能修改交易資料。所有新增動畫遵守遊戲及系統的減少動態設定，短暫節點要清理。
+比賽沿用 competitions 與 studio/growth.album 的作品 ID 和 document，不建立第二套蛋糕模型。評分為 scoring/assessment.js 的版本化純函式；保留訂單原五星及報酬，新增成品百分制。enterContest() 透過 transactState() 一次保存參賽快照、獎勵和 receipts；參賽不重扣料、不另算製作 EXP。不可裁切 competitions.history 或 receipts；列表每頁 6 筆。金獎 medalTopper 永久解鎖，使用時仍從共用砂糖庫存扣料。

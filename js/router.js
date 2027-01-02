@@ -1,3 +1,4 @@
+import { renderContests } from './pages/contests.js';
 import { renderCollection } from './pages/collection.js';
 import { renderFurniture } from './pages/furniture.js';
 import { ROUTES } from './data/config.js';
@@ -18,6 +19,7 @@ export function initRouter() {
     if (key !== route || !location.hash) history.replaceState(null, '', `#${route}`);
     cleanup?.();
     if (route === 'shop') cleanup = renderShop(container, getState());
+    else if (route === 'contests') cleanup = renderContests(container);
     else if (route === 'studio') cleanup = renderStudio(container);
     else if (route === 'orders') cleanup = renderOrders(container);
     else if (route === 'collection') cleanup = renderCollection(container);

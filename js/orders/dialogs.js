@@ -1,3 +1,4 @@
+import { assessmentHTML, animateAssessment } from '../scoring/view.js';
 import { isUnlocked } from '../growth/rules.js';
 import { getState, subscribe } from '../state.js';
 import { openDialog, closeDialog } from '../components/dialog.js';
@@ -32,7 +33,12 @@ export function openOrderResult(id,history=false) {
   const customer=customerById(order.customerId),result=order.result;
   const reaction=escapeHTML(result.reaction);
   const claimed=Object.hasOwn(state.orders.receipts,id);
-  openDialog(`<h2 id="dialog-title">${claimed?'一份心意，已經送達。':'甜蜜送達！聽聽客人的心情'}</h2><div class="order-result-customer">${portrait(customer)}<div><h3>${customer.name}</h3><p>「${reaction}」</p></div></div><div class="order-result-stars" aria-label="${result.stars} 星">${'★'.repeat(result.stars)}<span>${'☆'.repeat(5-result.stars)}</span></div><p class="order-result-name">${escapeHTML(result.workName)}</p><div class="order-score-breakdown"><span>需求符合度 <b>${result.match}%</b></span><span>裝飾完整度 <b>${result.integrity}%</b></span><span>創意加分 <b>＋${result.creativity}</b></span><span>總分 <b>${result.score} / 100</b></span></div>${checksHTML(result)}<div class="order-result-reward"><strong>＋ ${result.coins} 金幣</strong><strong>＋ ${result.experience} EXP</strong></div><p class="field-help">交付時間 ${date(result.deliveredAt)} · 材料已結算</p><p class="field-help" id="order-claim-feedback" role="status">${claimed?'獎勵已領取，這筆紀錄不會重複發放。':'關閉視窗也沒關係，可以從訂單中心再次領取。'}</p><div class="dialog-actions"><button type="button" class="pixel-button secondary" id="order-result-close">回到訂單中心</button>${claimed?'':'<button type="button" class="pixel-button" id="claim-order-button">領取獎勵</button>'}</div>`,'A SWEET LITTLE THANK YOU');
+  openDialog(`<h2 id="dialog-title">${claimed?'一份心意，已經送達。':'甜蜜送達！聽聽客人的心情'}</h2><div class="order-result-customer">${portrait(customer)}<div><h3>${customer.name}</h3><p>「${reaction}」</p></div></div><div class="order-result-stars" aria-label="${result.stars} 星">${'★'.repeat(result.stars)}<span>${'☆'.repeat(5-result.stars)}</span></div><p class="order-result-name">${escapeHTML(result.workName)}</p><div class="order-score-breakdown"><span>需求符合度 <b>${result.match}%</b></span><span>裝飾完整度 <b>${result.integrity}%</b></span><span>創意加分 <b>＋${result.creativity}</b></span><span>顧客訂單總分 <b>${result.score} / 100</b></span></div>${checksHTML(result)}<div class="order-result-reward"><strong>＋ ${result.coins} 金幣</strong><strong>＋ ${result.experience} EXP</strong></div><p class="field-help">交付時間 ${date(result.deliveredAt)} · 材料已結算</p><p class="field-help" id="order-claim-feedback" role="status">${claimed?'獎勵已領取，這筆紀錄不會重複發放。':'關閉視窗也沒關係，可以從訂單中心再次領取。'}</p><div class="dialog-actions"><button type="button" class="pixel-button secondary" id="order-result-close">回到訂單中心</button>${claimed?'':'<button type="button" class="pixel-button" id="claim-order-button">領取獎勵</button>'}</div>`,'A SWEET LITTLE THANK YOU');
+  if(result.document){
+    query('.order-result-name').insertAdjacentHTML('afterend','<div class="studio-dialog-preview"><canvas id="scored-order-preview" aria-label="交付的蛋糕作品"></canvas></div>');
+    renderPreview(query('#scored-order-preview'),result.document);
+  }
+  if(result.assessment){query('#order-claim-feedback').insertAdjacentHTML('beforebegin',assessmentHTML(result.assessment,result.coins,result.experience,result.reaction));animateAssessment(query('#dialog-content'));}
   query('#order-result-close').addEventListener('click',closeDialog);
   query('#claim-order-button')?.addEventListener('click',async event=>{
     const button=event.currentTarget;button.disabled=true;

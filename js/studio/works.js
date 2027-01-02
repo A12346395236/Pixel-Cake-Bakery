@@ -1,3 +1,4 @@
+import { assessmentHTML, animateAssessment } from '../scoring/view.js';
 import { successFeedback } from './feedback.js';
 import { collectWork } from '../growth/actions.js';
 import { finishStars } from '../growth/model.js';
@@ -78,7 +79,9 @@ export function openCakePreview(document, finish = false) {
       shortageNote.textContent = '材料已扣除。';
       link.hidden = true;
       successFeedback(feedback);
-      feedback.textContent = `作品已儲存，完成評分 ${finishStars(snapshot)} 星，獲得 ${result.xp} EXP。`;
+      feedback.textContent = `作品已儲存，圖鑑完成星級 ${finishStars(snapshot)} 星，獲得 ${result.xp} EXP。`;
+      feedback.insertAdjacentHTML('afterend',assessmentHTML(result.assessment,0,result.xp));
+      animateAssessment(window.document.querySelector('#dialog-content'));
       const collect = window.document.createElement('button');
       collect.type = 'button'; collect.className = 'pixel-button secondary';
       button.after(collect);

@@ -90,11 +90,11 @@ export function renderStudio(container) {
   };
   const refresh = (state = getState()) => {
     const inventory = state.inventory;
-    for (const rule of UNLOCKS.filter(item=>['milk','crown','rosette'].includes(item.id))) {
+    for (const rule of UNLOCKS.filter(item=>['milk','crown','rosette','medalTopper'].includes(item.id))) {
       const option = rule.id==='milk' ? query('#cake-flavor option[value=milk]') : query(`[data-material="${rule.id}"]`);
       const locked = !isUnlocked(state,rule.id);
       option.disabled = locked;
-      const label = rule.name + (locked ? (rule.badge ? ' · 成就解鎖' : ` · Lv. ${rule.level}`) : '');
+      const label = rule.name + (locked ? (rule.contest ? ' · 比賽金獎解鎖' : rule.badge ? ' · 成就解鎖' : ` · Lv. ${rule.level}`) : '');
       if (rule.id==='milk') option.textContent = label;
       else option.querySelector('span').textContent = label;
       if(rule.id!=='milk') option.setAttribute('aria-label',label);

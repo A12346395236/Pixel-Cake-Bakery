@@ -11,4 +11,5 @@
 <symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8h8v8H8zM12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M20 4l-3 3M7 17l-3 3"/></g></symbol>
 <symbol id="heart" viewBox="0 0 24 24"><path d="M2 5h8v3h4V5h8v9L12 23 2 14z" fill="currentColor"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12v3h4v7h-4v3h-4v4h4v3H6v-3h4v-4H6v-3H2V5h4zm-2 5v3h2V7zm14 0v3h2V7z"/></symbol>
 </defs></svg>

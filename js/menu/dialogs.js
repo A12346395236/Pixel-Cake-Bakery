@@ -1,3 +1,4 @@
+import { assessmentHTML, animateAssessment } from '../scoring/view.js';
 import { unitPrice } from '../business/model.js';
 import { successFeedback } from '../studio/feedback.js';
 import { getState, transactState } from '../state.js';
@@ -68,6 +69,8 @@ export function openDirectDelivery() {
     b.textContent='已交付並領獎 ✓';
     collect.disabled=true;
     feedback.textContent=`${'★'.repeat(result.result.stars)} ${result.result.reaction} 已獲得 ${result.coins} 金幣與 ${result.experience+result.bakeXP} EXP。`;
+    feedback.insertAdjacentHTML('afterend',assessmentHTML(result.result.assessment,result.coins,result.experience+result.bakeXP,result.result.reaction));
+    animateAssessment(document.querySelector('#dialog-content'));
     successFeedback(feedback);
     document.querySelector('#direct-back').textContent='回到工坊';
   });

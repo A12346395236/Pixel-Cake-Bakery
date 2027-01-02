@@ -42,7 +42,7 @@ function badgesView(state) {
 function unlockView(state) {
   return `<div class="unlock-list">${UNLOCKS.map(u=>{
     const open = isUnlocked(state,u.id);
-    return `<article><span class="unlock-ticket">${u.level?'Lv. '+u.level:'成就'}</span><div><small>${u.kind}</small><h2>${u.name}</h2><p>${u.badge?'領取「第一個蛋糕」獎勵':`玩家達到等級 ${u.level}`}</p></div>${open?`<a href="#${u.route}">已解鎖 →</a>`:'<small>未解鎖</small>'}</article>`;
+    return `<article><span class="unlock-ticket">${u.level?'Lv. '+u.level:u.contest?'比賽':'成就'}</span><div><small>${u.kind}</small><h2>${u.name}</h2><p>${u.contest?'達成任一比賽金獎標準':u.badge?'領取「第一個蛋糕」獎勵':`玩家達到等級 ${u.level}`}</p></div>${open?`<a href="#${u.route}">已解鎖 →</a>`:'<small>未解鎖</small>'}</article>`;
   }).join('')}</div>`;
 }
 

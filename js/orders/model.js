@@ -1,3 +1,4 @@
+import { normalizeAssessment } from '../scoring/assessment.js';
 export { localDate } from '../business/calendar.js';
 import { localDate } from '../business/calendar.js';
 import { CUSTOMERS, customerById, ORDER_TYPES, CREAM_COLORS, FRUITS, SPECIAL_DECORATIONS, INGREDIENTS, HISTORY_LIMIT, ORDER_CAPACITY } from './catalog.js';
@@ -50,6 +51,8 @@ function normalizeResult(input,history=false) {
   const result={workId:input.workId,workName:input.workName.slice(0,30),deliveredAt:input.deliveredAt,stars:input.stars,score:integer(input.score,0,0,100),match:integer(input.match,0,0,100),integrity:integer(input.integrity,0,0,100),creativity:integer(input.creativity,0,0,5),coins:integer(input.coins,0,0,1000),experience:integer(input.experience,0,0,1000),reaction:typeof input.reaction==='string'?input.reaction.slice(0,180):'',costs:{},checks:[]};
   for(const key of Object.keys(INGREDIENTS))if(integer(input.costs?.[key])>0)result.costs[key]=integer(input.costs[key]);
   if(Array.isArray(input.checks))result.checks=input.checks.slice(0,8).filter(c=>c&&typeof c.label==='string'&&typeof c.expected==='string'&&typeof c.actual==='string').map(c=>({label:c.label.slice(0,60),expected:c.expected.slice(0,160),actual:c.actual.slice(0,160),passed:c.passed===true}));
+  const assessment=normalizeAssessment(input.assessment);
+  if(assessment)result.assessment=assessment;
   if(!history)result.document=normalizeDocument(input.document);
   return result;
 }

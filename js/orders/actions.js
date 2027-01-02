@@ -1,3 +1,4 @@
+import { assessOrderCake } from '../scoring/assessment.js';
 import { activeEvent } from '../business/model.js';
 import { attachMenu } from '../menu/catalog.js';
 import { tierFor, arrivalPool } from '../decor/catalog.js';
@@ -74,6 +75,7 @@ export function deliverOrderInState(state,id,workId,now=Date.now()) {
   if (!consumed.ok) return consumed;
   const result = gradeCake(order, work.document, customerById(order.customerId));
   if(customerById(order.customerId).thankYou)result.reaction=result.stars>=4?customerById(order.customerId).thankYou:result.reaction;
+  result.assessment=assessOrderCake(order,work.document,customerById(order.customerId));
   recordReview(state,work,result.stars);
   state.orders.usedWorkIds.push(workId);
   order.status='reviewed';order.result={...result,workId,workName:work.name,document:structuredClone(work.document),costs,deliveredAt:now};

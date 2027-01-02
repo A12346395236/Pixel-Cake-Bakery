@@ -1,3 +1,4 @@
+import { assessCake } from '../scoring/assessment.js';
 import { getState, updateState, transactState } from '../state.js';
 import { clone, commitDocument, undo, redo, normalizeDocument, summarizeMaterials } from './model.js';
 import { ingredientCost, consumeIngredients } from '../market/recipe.js';
@@ -31,7 +32,7 @@ export function bakeInState(state, id, name, document, createdAt) {
     materials: summarizeMaterials(recipe), ingredientsPaid: true,
   });
   recordBake(state,id,recipe);
-  return { ok: true, xp: BAKE_XP };
+  return { ok: true, xp: BAKE_XP, assessment:assessCake(recipe) };
 }
 
 export async function saveWork(id, name, document, createdAt) {
