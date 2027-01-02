@@ -5,7 +5,7 @@ import { portrait, requirementsHTML } from './view.js';
 export function mountShopCustomers(container) {
   const render=()=>{
     const orders=getState().orders.active;
-    container.innerHTML=`<div class="shop-guests-heading"><h2>今天，小店有新朋友。</h2><a href="#orders">查看委託 →</a></div><div class="shop-guests-list">${orders.length?orders.map(o=>{const c=customerById(o.customerId);return `<a href="#orders" class="shop-guest">${portrait(c,'shop-guest-portrait')}<span><strong>${c.name}</strong><small>${{waiting:'等待接單',accepted:'期待蛋糕中',reviewed:'等待你領獎'}[o.status]}</small></span><i></i></a>`;}).join(''):'<p>桌椅已準備好，下一位客人正走在路上。</p>'}</div>`;
+    container.innerHTML=`<div class="shop-guests-heading"><h2>今天，小店有新朋友。</h2><a href="#orders">查看委託 →</a></div><div class="shop-guests-list">${orders.length?orders.map(o=>{const c=customerById(o.customerId);return `<a href="#orders" class="shop-guest" data-status="${o.status}">${portrait(c,'shop-guest-portrait')}<span><strong>${c.name}</strong><small>${{waiting:'等待接單',accepted:'期待蛋糕中',reviewed:'等待你領獎'}[o.status]}</small></span><i></i></a>`;}).join(''):'<p>桌椅已準備好，下一位客人正走在路上。</p>'}</div>`;
   };
   render();return subscribe(render);
 }

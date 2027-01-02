@@ -8,8 +8,8 @@ export function bakeryScene() {
     <div class="floor-plant"><i class="plant-leaves"></i><i class="plant-pot"></i></div><div class="floor-plant right"><i class="plant-leaves"></i><i class="plant-pot"></i></div>
     <div class="display-case"><div class="case-glass"><i class="cake-art"></i><i class="cake-art chocolate"></i><i class="cake-art matcha"></i><i class="cake-label"></i></div><div class="case-base"></div></div>
     <div class="baker"><i class="baker-hair"></i><i class="baker-face"></i><i class="baker-hat"></i><i class="baker-body"></i><span class="happy-bubble">♥</span></div>
-    <div class="counter"><i class="register"></i></div><div class="chair"></div><div class="chair other"></div><div class="cafe-table"><i class="table-vase"></i></div>
-    <div class="decor-pendant" aria-hidden="true"><i></i></div><div class="cat"><i class="cat-tail"></i></div><div class="welcome-rug"><span>SWEET HOME</span></div><i class="floor-spark"></i>
+    <div class="counter"><i class="register"></i><i class="counter-flower" aria-hidden="true"></i></div><div class="chair"></div><div class="chair other"></div><div class="cafe-table"><i class="table-vase"></i></div>
+    <div class="decor-pendant" aria-hidden="true"><i></i></div><div class="scene-oven" aria-hidden="true"><i></i><b></b></div><div class="cat"><i class="cat-tail"></i></div><div class="welcome-rug"><span>SWEET HOME</span></div><i class="floor-spark"></i>
   </div></div>`;
 }
 

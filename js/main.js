@@ -1,3 +1,4 @@
+import { initEconomyEffects } from './components/economy-effects.js';
 import { initBusiness } from './business/view.js';
 import { getState, transactState, subscribe } from './state.js';
 import { renderPlayer, toast } from './components/ui.js';
@@ -16,6 +17,7 @@ subscribe(state => {
   if (state.player.level > previousLevel) toast(`升到 Lv. ${state.player.level}！到蛋糕圖鑑查看成長與解鎖。`);
   previousLevel = state.player.level;
 });
+initEconomyEffects();
 initDialog();
 initRouter();
 initSettings();

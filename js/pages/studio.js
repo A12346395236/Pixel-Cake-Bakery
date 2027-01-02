@@ -1,3 +1,4 @@
+import { mountKitchen } from '../components/atmosphere.js';
 import { mountToolbox } from '../studio/toolbox.js';
 import { placementFeedback } from '../studio/feedback.js';
 import { UNLOCKS, isUnlocked } from '../growth/rules.js';
@@ -131,6 +132,7 @@ export function renderStudio(container) {
       edit(doc => doc.decorations.push(item)).then(()=>{if(getStudio().draft.decorations.some(d=>d.id===item.id))placementFeedback(canvas,item);});
     },
   });
+  const stopKitchen=mountKitchen(root);
   const stopWorkbench=mountWorkbench(workflow,async()=>{await pendingEdit;pointers.cancel();});
   const performHistory = action => { pointers.cancel(); liveDocument=null; pendingEdit=pendingEdit.then(async()=>{const saved=await (action==='undo'?undoCake():redoCake());if(root.isConnected)setStatus(saved);}); };
   const deleteSelected = () => { const id=selectedId;if(!id)return;pointers.cancel();edit(doc=>{doc.decorations=doc.decorations.filter(item=>item.id!==id);}); };
@@ -222,5 +224,5 @@ export function renderStudio(container) {
     ctx.translate(20, 20); drawSprite(ctx, material.type, 32, 32);
   });
   setMode(mode); refresh();
-  return () => { unsubscribe(); stopWorkbench(); abort.abort(); pointers.destroy(); renderer.destroy(); };
+  return () => { unsubscribe(); stopKitchen(); stopWorkbench(); abort.abort(); pointers.destroy(); renderer.destroy(); };
 }

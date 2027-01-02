@@ -22,3 +22,4 @@
 菜單與工坊以 js/menu/catalog.js 為唯一商品來源，直接交付沿用配方、評分和訂單交易。新訂單保存 menu 價格快照，舊訂單缺少此欄位時沿用原報酬。studio.activeOrderId 綁定正在製作的訂單。保留自由創作、舊作品櫃及原交付路徑，直接交付不占作品櫃容量。
 工坊素材分類由 studio/toolbox.js 組裝既有控制，避免重複素材 ID。選取、點擊放置、拖曳及塗抹模式各自處理。視覺回饋放在 studio/feedback.js，遵守減少動態效果且不寫入遊戲資料。
 營業日常沿用 business 模組。trackBusiness() 只在成功交易後累計摘要，金幣、庫存及經驗仍使用原欄位。事件由 business.event 保存，優惠價共用 unitPrice()；領獎與交易需重新驗證日期及期限。既有每日三個任務和成就憑據不可刪除。
+全站環境修飾集中於 css/atmosphere.css，工坊環境使用 components/atmosphere.js；金幣與升級特效使用 components/economy-effects.js 讀取狀態差額，不能修改交易資料。所有新增動畫遵守遊戲及系統的減少動態設定，短暫節點要清理。

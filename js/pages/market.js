@@ -9,7 +9,7 @@ const image = key => `<img src="assets/ingredients/${key}.png" width="32" height
 
 function productCard([key, product]) {
   return `<article class="market-card" data-product="${key}">
-    <div class="market-illustration">${image(key)}<small data-level></small></div>
+    <div class="market-illustration">${image(key)}<small data-level></small><span class="market-sale-ticket" hidden></span></div>
     <div class="market-card-body"><header><h2>${product.label}</h2><span class="market-price"><i aria-hidden="true">C</i> ${product.price} <small>／份</small></span></header>
     <p>${product.description}</p><div class="market-stock">現有庫存 <strong data-stock></strong> 份</div>
     <div class="market-buy"><label>數量<input type="number" min="1" max="${MAX_QUANTITY}" step="1" value="1" inputmode="numeric" aria-label="${product.label}購買數量"></label>
@@ -36,6 +36,9 @@ export function renderMarket(container) {
     const key = card.dataset.product;
     const input = card.querySelector('input');
     const product = INGREDIENTS[key];
+    const sale=card.querySelector('.market-sale-ticket'),price=unitPrice(state,key);
+    sale.hidden=price>=product.price;
+    sale.textContent='特價 '+price+' C';
     const locked = product.level > state.player.level;
     const quote = quotePurchase(state, key, input.valueAsNumber);
     card.classList.toggle('is-locked', locked);
