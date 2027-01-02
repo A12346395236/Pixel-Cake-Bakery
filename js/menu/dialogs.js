@@ -1,3 +1,4 @@
+import { successFeedback } from '../studio/feedback.js';
 import { getState, transactState } from '../state.js';
 import { prepareOrder, applyProduct, finishAndServe } from './actions.js';
 import { productById } from './catalog.js';
@@ -66,6 +67,7 @@ export function openDirectDelivery() {
     b.textContent='已交付並領獎 ✓';
     collect.disabled=true;
     feedback.textContent=`${'★'.repeat(result.result.stars)} ${result.result.reaction} 已獲得 ${result.coins} 金幣與 ${result.experience+result.bakeXP} EXP。`;
+    successFeedback(feedback);
     document.querySelector('#direct-back').textContent='回到工坊';
   });
 }

@@ -1,3 +1,5 @@
+import { mountToolbox } from '../studio/toolbox.js';
+import { placementFeedback } from '../studio/feedback.js';
 import { UNLOCKS, isUnlocked } from '../growth/rules.js';
 import { getState, subscribe, transactState } from '../state.js';
 import { toast } from '../components/ui.js';
@@ -25,11 +27,12 @@ export function renderStudio(container) {
   root.querySelector('.studio-grid').prepend(workflow);
   const materials=document.createElement('div');
   materials.className='workshop-materials';
-  materials.innerHTML='<p data-workshop-materials></p><button type="button" class="text-button" data-workshop-restock>工坊補貨 →</button>';
+  materials.innerHTML='<div data-workshop-materials></div><button type="button" class="text-button" data-workshop-restock>工坊補貨 →</button>';
   root.querySelector('.studio-tools').before(materials);
   const direct=document.createElement('button');
   direct.type='button';direct.className='studio-finish';direct.dataset.directFinish='';
   direct.textContent='完成並交付顧客';
+  const remove=document.createElement('button');remove.type='button';remove.dataset.action='delete';remove.textContent='刪除選取';remove.disabled=true;root.querySelector('[data-action=clear]').before(remove);
   root.querySelector('.studio-tools').append(direct);
   const free=document.createElement('button');free.type='button';free.dataset.freeMode='';free.textContent='自由創作模式';root.querySelector('.studio-tools').append(free);
   root.querySelector('[data-action=finish]').textContent='自由作品儲存';
@@ -49,8 +52,14 @@ export function renderStudio(container) {
     pendingEdit = pendingEdit.then(() => {
       const next=clone(getStudio().draft);
       mutate(next);
-      return persist(next);
+      saving=true;
+      return persist(next).finally(()=>{saving=false;});
     });
+    return pendingEdit;
+  };
+  let saving=false;
+  const queueDocument = next => {
+    pendingEdit=pendingEdit.then(async()=>{saving=true;try{return await persist(next);}finally{saving=false;}});
     return pendingEdit;
   };
   const setMode = next => {
@@ -58,8 +67,8 @@ export function renderStudio(container) {
     root.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
     const name = materialByType(activeMaterial)?.label || '素材';
     query('#studio-mode-help').textContent = {
-      select: '點選裝飾後拖動位置；也可以在下方調整旋轉、縮放與座標。',
-      click: `已選「${name}」：點擊蛋糕放置；點選現有裝飾可移動。`,
+      select: '點選已有裝飾後拖動，或使用下方的旋轉、縮放與位置工具。',
+      click: `已選「${name}」：點擊蛋糕放置。要移動裝飾請切到「選取」。`,
       drag: '按住右側素材，拖到蛋糕上放開。手機與平板也能使用。',
       paint: '按住蛋糕自由塗抹奶油。每次放開算一筆，可單獨撤銷。',
     }[mode];
@@ -68,7 +77,7 @@ export function renderStudio(container) {
   const refreshSelection = () => {
     const item = getDocument().decorations.find(decoration => decoration.id === selectedId);
     query('#selected-material-name').textContent = item ? materialByType(item.type).label : '尚未選取';
-    query('[data-action=delete]').disabled = !item;
+    root.querySelectorAll('[data-action=delete]').forEach(button=>{button.disabled=!item;});
     query('#material-rotation').disabled = !item; query('#material-scale').disabled = !item;
     query('#material-x').disabled = !item; query('#material-y').disabled = !item;
     query('#material-rotation').value = item?.rotation || 0;
@@ -87,6 +96,7 @@ export function renderStudio(container) {
       const label = rule.name + (locked ? (rule.badge ? ' · 成就解鎖' : ` · Lv. ${rule.level}`) : '');
       if (rule.id==='milk') option.textContent = label;
       else option.querySelector('span').textContent = label;
+      if(rule.id!=='milk') option.setAttribute('aria-label',label);
     }
     const doc = studio.draft;
     if (!doc.decorations.some(item => item.id === selectedId)) selectedId = null;
@@ -112,17 +122,18 @@ export function renderStudio(container) {
   const pointers = bindStudioPointers({
     canvas, root, ctx: renderer.ctx, getDocument, getMode: () => mode, getMaterial: () => activeMaterial,
     getBrush: () => ({ color: query('#brush-color').value, size: Number(query('#brush-size').value) }),
+    canStart:()=>!saving,
     select, live(doc) { liveDocument = doc; renderer.render(); }, notify: toast,
     commit(action) {
-      if (action.kind === 'document') { persist(action.document); refreshSelection(); return; }
+      if (action.kind === 'document') { queueDocument(action.document); refreshSelection(); return; }
       if (studio.draft.decorations.length >= LIMITS.decorations) { toast(`每份蛋糕最多 ${LIMITS.decorations} 個裝飾，可先刪除部分素材。`); return; }
       const item = createDecoration(action.type, action.point); selectedId = item.id;
-      edit(doc => doc.decorations.push(item));
+      edit(doc => doc.decorations.push(item)).then(()=>{if(getStudio().draft.decorations.some(d=>d.id===item.id))placementFeedback(canvas,item);});
     },
   });
   const stopWorkbench=mountWorkbench(workflow,async()=>{await pendingEdit;pointers.cancel();});
-  const performHistory = async action => { pointers.cancel(); liveDocument = null; const saved = await (action === 'undo' ? undoCake() : redoCake()); if (root.isConnected) setStatus(saved); };
-  const deleteSelected = () => { if (!selectedId) return; edit(doc => { doc.decorations = doc.decorations.filter(item => item.id !== selectedId); }); };
+  const performHistory = action => { pointers.cancel(); liveDocument=null; pendingEdit=pendingEdit.then(async()=>{const saved=await (action==='undo'?undoCake():redoCake());if(root.isConnected)setStatus(saved);}); };
+  const deleteSelected = () => { const id=selectedId;if(!id)return;pointers.cancel();edit(doc=>{doc.decorations=doc.decorations.filter(item=>item.id!==id);}); };
 
   root.addEventListener('click', async event => {
     if (event.target.closest('[data-toggle-materials]')) {
@@ -149,7 +160,7 @@ export function renderStudio(container) {
     const action = button.dataset.action;
     if (action === 'undo' || action === 'redo') performHistory(action);
     if (action === 'delete') deleteSelected();
-    if (action === 'clear') edit(doc => { doc.decorations = []; doc.strokes = []; });
+    if (action === 'clear') {pointers.cancel();edit(doc => { doc.decorations = []; doc.strokes = []; });}
     if (action === 'preview' || action === 'finish') { await pendingEdit; if (root.isConnected) openCakePreview(getStudio().draft, action === 'finish'); }
     if (action === 'library') openWorkLibrary(toast);
   }, listenerOptions);
@@ -172,7 +183,7 @@ export function renderStudio(container) {
   root.addEventListener('change', event => {
     const input = event.target;
     if (input.id === 'cake-flavor') { const flavorId=input.value; edit(doc => { doc.flavor = flavorId; doc.spongeColor = FLAVORS.find(flavor => flavor.id === flavorId).color; }); return; }
-    if ((input.dataset.transform || input.dataset.customColor) && liveDocument) { persist(liveDocument); return; }
+    if ((input.dataset.transform || input.dataset.customColor) && liveDocument) { queueDocument(liveDocument);liveDocument=null; return; }
     if (input.dataset.position && selectedId) {
       if (!Number.isFinite(input.valueAsNumber)) { refreshSelection(); return; }
       const position=input.valueAsNumber, axis=input.dataset.position, id=selectedId;
@@ -205,6 +216,7 @@ export function renderStudio(container) {
   body.id='studio-material-body';
   body.append(query('.studio-material-groups'),query('.studio-brush'));
   panel.append(body); panel.prepend(fold);
+  mountToolbox(root,settings,async()=>{pointers.cancel();await pendingEdit;});
   MATERIALS.forEach(material => {
     const mini = query(`[data-material="${material.type}"] canvas`), ctx = mini.getContext('2d');
     ctx.translate(20, 20); drawSprite(ctx, material.type, 32, 32);

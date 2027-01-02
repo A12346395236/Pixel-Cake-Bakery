@@ -1,0 +1,79 @@
+/* Workshop-only refinements share the existing palette and controls. */
+.studio-page .studio-grid { grid-template-columns:minmax(205px,235px) minmax(0,1fr) minmax(210px,240px);gap:16px; }
+.studio-workflow {max-height:calc(100vh - 30px);overflow-y:auto;scrollbar-width:thin;}
+.workshop-current {padding:15px;border-top:4px solid #c99ba3;}
+.workshop-current .eyebrow {font-size:8px;color:#a27d6a;}
+.workshop-current h2 {font-size:19px;line-height:1.5;margin:7px 0;}
+.workshop-current h3 {font-size:12px;margin:10px 0 6px;}
+.workshop-current p {font-size:12px;line-height:1.7;}
+.workshop-current [data-current-price] {color:#a66677;font-weight:700;}
+.workshop-current .order-requirements {margin:0;grid-template-columns:1fr;gap:6px;}
+.workshop-current .order-requirements li {font-size:12px;}
+.workshop-current .workshop-materials {margin:12px -5px 0;padding:9px;background:#f8f0df;}
+[data-workshop-materials] table {width:100%;border-collapse:collapse;font-size:11px;}
+[data-workshop-materials] caption {text-align:left;font-weight:700;margin:0 0 8px;}
+[data-workshop-materials] th {text-align:left;font-weight:400;}
+[data-workshop-materials] td {text-align:right;}
+[data-workshop-materials] th,[data-workshop-materials] td {padding:5px 2px;border-bottom:1px dashed #deceb5;}
+[data-workshop-materials] [data-missing=true] {color:#a04e66;font-weight:700;}
+.studio-page .studio-materials {position:sticky;top:12px;padding:12px;}
+.toolbox-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px;}
+.toolbox-tabs button {border:1px solid #d6bca0;background:#fff8e9;color:var(--ink);font:12px var(--font-body);padding:9px 5px;min-height:40px;}
+.toolbox-group h3 {font-size:13px;margin:0 0 10px;}
+.toolbox-group[hidden] {display:none!important;}
+.toolbox-group .studio-material-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.toolbox-group .studio-material-list button {min-height:78px;}
+.toolbox-group .studio-brush {display:block;border:0;padding:12px 0;margin:0;}
+.toolbox-group .studio-brush-color {margin:9px 0;}
+.toolbox-group .studio-brush>p {margin:9px 0;font-size:11px;}
+.toolbox-group .workshop-base-settings {border:0;margin:0;}
+.toolbox-group .workshop-base-settings>summary {display:none;}
+.toolbox-group .workshop-base-settings .studio-options {columns:1;padding:0;}
+.toolbox-group .studio-swatches {grid-template-columns:repeat(5,minmax(0,1fr));}
+.toolbox-group .studio-swatches button {aspect-ratio:1;}
+.studio-page .studio-material-toggle {display:none;}
+.studio-page .studio-inspector {margin-top:12px;}
+.studio-page .studio-canvas-wrap {overflow:hidden;}
+.placement-feedback {position:absolute;aspect-ratio:1;height:auto;pointer-events:none;image-rendering:pixelated;z-index:3;}
+.studio-page .studio-mode-help {font-size:12px;line-height:1.8;min-height:50px;}
+.studio-page .studio-tools {gap:6px;padding:10px;}
+.studio-page .studio-tools button {min-height:40px;font-size:12px;white-space:nowrap;}
+.studio-page .studio-transform-grid input {min-height:36px;}
+@media(min-width:1450px) {
+ .studio-page .studio-grid {grid-template-columns:245px minmax(0,1fr) 250px;}
+}
+@media(min-width:621px) and (max-width:1100px) {
+ .studio-page .studio-grid {grid-template-columns:200px minmax(0,1fr);}
+ .studio-page .studio-workflow {grid-column:1;grid-row:1 / 3;}
+ .studio-page .studio-center {grid-column:2;grid-row:1;}
+ .studio-page .studio-materials {grid-column:2;grid-row:2;position:static;display:block;}
+ .studio-page .studio-material-toggle {display:block;width:100%;padding:10px;background:#f8e5dc;border:1px solid #c5a48c;color:var(--ink);margin:0 0 8px;}
+ .studio-materials.is-collapsed #studio-material-body {display:none;}
+ .toolbox-tabs {grid-template-columns:repeat(4,minmax(0,1fr));}
+ .toolbox-group .studio-material-list {grid-template-columns:repeat(4,minmax(0,1fr));}
+ .toolbox-group .studio-material-list button {min-height:70px;}
+}
+@media(max-width:620px) {
+ .studio-page {padding-bottom:340px;}
+ .studio-page .studio-grid {display:flex;flex-direction:column;}
+ .studio-page .studio-center {order:0;width:100%;}
+ .studio-page .studio-workflow {order:1;width:100%;max-height:none;overflow:visible;}
+ .studio-page .studio-materials {position:fixed;z-index:30;bottom:0;top:auto;left:0;right:0;width:100%;display:flex;flex-direction:column;padding:7px 10px 0;border-top:3px solid #bc8a8d;box-shadow:0 -4px #e6d0bc;margin:0;}
+ .studio-page .studio-materials .studio-panel-heading {display:none;}
+ .studio-page .studio-material-toggle {display:block;align-self:flex-end;width:auto;font-size:11px;min-height:30px;padding:4px 8px;margin:0 0 4px;}
+ .toolbox-tabs {order:2;display:flex;overflow-x:auto;flex-wrap:nowrap;margin:0 -4px;padding:5px 2px max(7px,env(safe-area-inset-bottom));gap:5px;}
+ .toolbox-tabs button {flex:0 0 auto;padding:9px;font-size:12px;min-height:42px;}
+ #studio-material-body {order:1;display:block;max-height:28vh;overflow:auto;overscroll-behavior:contain;padding:6px 4px;}
+ .studio-materials.is-collapsed #studio-material-body {display:none;}
+ .toolbox-group .studio-material-list {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+ .toolbox-group .studio-material-list button {min-height:68px;padding:5px 2px;}
+ .toolbox-group .workshop-base-settings .studio-options {display:block;columns:2;}
+ .toolbox-group .studio-options>* {break-inside:avoid;}
+ .toolbox-group .studio-brush {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+ .studio-page .studio-mode-help {font-size:11px;padding:8px;min-height:48px;}
+ .studio-page .studio-tools button {font-size:11px;white-space:normal;padding:7px;}
+ .studio-page .studio-tools [data-action=finish] {flex:1;min-width:100px;}
+ .studio-page .studio-inspector {padding:12px;}
+ .workshop-current {margin-bottom:0;}
+}
+@media(prefers-reduced-motion:reduce) { .placement-feedback {display:none;} }

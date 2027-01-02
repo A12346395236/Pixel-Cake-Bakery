@@ -3,7 +3,7 @@ import { clone, uid, clamp, toStagePoint, hitDecoration } from './model.js';
 import { isOnCake } from './renderer.js';
 
 /** Pointer Events unify mouse, pen and touch; all gestures commit exactly once. */
-export function bindStudioPointers({ canvas, root, ctx, getDocument, getMode, getMaterial, getBrush, select, live, commit, notify }) {
+export function bindStudioPointers({ canvas, root, ctx, getDocument, getMode, getMaterial, getBrush, select, live, commit, notify, canStart = () => true }) {
   const controller = new AbortController(), options = { signal: controller.signal };
   let gesture = null, ghost = null;
   const point = event => toStagePoint(event.clientX, event.clientY, canvas.getBoundingClientRect());
@@ -16,7 +16,7 @@ export function bindStudioPointers({ canvas, root, ctx, getDocument, getMode, ge
     if (Math.hypot(p.x - last.x, p.y - last.y) >= 1.5 && stroke.points.length < LIMITS.points) stroke.points.push(p);
   };
   const startCanvas = event => {
-    if (event.button !== 0 || gesture || !event.isPrimary) return;
+    if (event.button !== 0 || gesture || !event.isPrimary || !canStart()) return;
     event.preventDefault(); canvas.focus({ preventScroll: true });
     const p = point(event), doc = clone(getDocument()), mode = getMode();
     if (mode === 'paint') {
@@ -26,7 +26,7 @@ export function bindStudioPointers({ canvas, root, ctx, getDocument, getMode, ge
       doc.strokes.push({ id: uid(), color: brush.color, size: brush.size, points: [p] });
       gesture = { kind: 'paint', pointerId: event.pointerId, doc }; select(null);
     } else {
-      const item = hitDecoration(doc, p);
+      const item = mode==='select' ? hitDecoration(doc, p) : null;
       if (item) {
         select(item.id); gesture = { kind: 'move', pointerId: event.pointerId, doc, item, dx: p.x - item.x, dy: p.y - item.y };
       } else if (mode === 'click' && getMaterial()) {
@@ -38,7 +38,7 @@ export function bindStudioPointers({ canvas, root, ctx, getDocument, getMode, ge
   };
   const startPalette = event => {
     const button = event.target.closest('[data-material]:not(:disabled)');
-    if (!button || getMode() !== 'drag' || event.button !== 0 || !event.isPrimary || gesture) return;
+    if (!button || getMode() !== 'drag' || event.button !== 0 || !event.isPrimary || gesture || !canStart()) return;
     event.preventDefault();
     gesture = { kind: 'palette', pointerId: event.pointerId, type: button.dataset.material };
     ghost = document.createElement('span'); ghost.className = 'studio-drag-ghost'; ghost.textContent = button.dataset.label;

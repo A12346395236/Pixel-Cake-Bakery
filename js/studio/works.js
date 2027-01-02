@@ -1,3 +1,4 @@
+import { successFeedback } from './feedback.js';
 import { collectWork } from '../growth/actions.js';
 import { finishStars } from '../growth/model.js';
 import { transactState } from '../state.js';
@@ -76,6 +77,7 @@ export function openCakePreview(document, finish = false) {
       input.disabled = true;
       shortageNote.textContent = '材料已扣除。';
       link.hidden = true;
+      successFeedback(feedback);
       feedback.textContent = `作品已儲存，完成評分 ${finishStars(snapshot)} 星，獲得 ${result.xp} EXP。`;
       const collect = window.document.createElement('button');
       collect.type = 'button'; collect.className = 'pixel-button secondary';

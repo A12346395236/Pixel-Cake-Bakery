@@ -1,3 +1,5 @@
+import { PRODUCTS } from './catalog.js';
+import { FLAVORS } from '../studio/catalog.js';
 import { getState, subscribe } from '../state.js';
 import { customerById, ORDER_TYPES } from '../orders/catalog.js';
 import { portrait, requirementsHTML, escapeHTML } from '../orders/view.js';
@@ -7,7 +9,9 @@ import { confirmPreparation } from './dialogs.js';
 import { mountMenu } from './view.js';
 
 export function mountWorkbench(root,beforeSwitch) {
-  root.innerHTML='<section class="panel workshop-orders"><h2>顧客點餐</h2><div data-workshop-orders></div></section><details class="workshop-menu panel"><summary>店內蛋糕菜單</summary><p>顧客從供應中的菜單點餐；也可以選擇自由創作。</p><div data-workshop-menu></div></details>';
+  root.innerHTML='<section class="panel workshop-current"><span class="eyebrow">ON THE WORKBENCH</span><h2 data-current-cake></h2><p data-current-price></p><div data-current-requirements></div><div data-material-slot></div></section><section class="panel workshop-orders"><h2>顧客點餐</h2><div data-workshop-orders></div></section><details class="workshop-menu panel"><summary>店內蛋糕菜單</summary><p>顧客從供應中的菜單點餐；也可以選擇自由創作。</p><div data-workshop-menu></div></details>';
+  const page=root.closest('.studio-page');
+  root.querySelector('[data-material-slot]').append(page.querySelector('.workshop-materials'));
   const orders=root.querySelector('[data-workshop-orders]');
   function render(state) {
     orders.innerHTML=state.orders.active.filter(o=>o.status!=='reviewed').map(o=>{
@@ -18,8 +22,12 @@ export function mountWorkbench(root,beforeSwitch) {
     const target=state.orders.active.find(o=>o.id===state.studio.activeOrderId);
     root.closest('.studio-page').querySelector('[data-direct-finish]').disabled=!target||target.status!=='accepted';
     root.closest('.studio-page').querySelector('[data-action=finish]').disabled=!!target;
+    const reference=PRODUCTS.find(p=>p.flavor===doc.flavor);
+    root.querySelector('[data-current-cake]').textContent=target?.menu?.name || (target?'顧客訂製蛋糕':'自由創作 · '+FLAVORS.find(f=>f.id===doc.flavor).label);
+    root.querySelector('[data-current-price]').textContent=target?'訂單最高報酬 '+(target.menu?.price||ORDER_TYPES[target.type].coins)+' 金幣':'菜單參考價 '+(reference?.price||180)+' 金幣';
+    root.querySelector('[data-current-requirements]').innerHTML=target?'<h3>顧客需求</h3><ul class="order-requirements">'+requirementsHTML(target.requirements)+'</ul>':'<p>自由調整基底與裝飾，完成後可儲存及收藏。</p>';
     const summary=root.closest('.studio-page').querySelector('[data-workshop-materials]');
-    summary.textContent=Object.entries(cost).map(([key,n])=>`${INGREDIENTS[key].label} ${state.inventory.items[key]} / ${n}`).join(' · ');
+    summary.innerHTML='<table><caption>本次材料與庫存</caption><thead><tr><th>材料</th><th>需要</th><th>持有</th></tr></thead><tbody>'+Object.entries(cost).map(([key,n])=>`<tr data-missing="${state.inventory.items[key]<n}"><th>${INGREDIENTS[key].label}</th><td>${n}</td><td>${state.inventory.items[key]}</td></tr>`).join('')+'</tbody></table>';
     summary.dataset.short=String(!!missing.length);
     tick();
   }
